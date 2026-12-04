@@ -1,0 +1,3655 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFD02F">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="출장복명서">
+<title>출장복명서</title>
+<style>
+  :root {
+    --bg: #FFF5EB; --card: #FFFFFF; --ink: #2B2118; --muted: #8A7F75; --line: #F0E4D8;
+    --coral: #F2664A; --coral-dark: #D9512F; --coral-soft: #FDE6DF;
+    --sky: #4A90E2; --sky-soft: #E3EFFC; --mint: #2FA57D; --mint-soft: #DFF5EC;
+    --sun: #E89B1E; --sun-soft: #FFF1D6; --err: #C62828; --err-soft: #FDECEC;
+    --radius: 20px; --shadow: 0 2px 10px rgba(110, 72, 40, .07);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; line-height: 1.5;
+    padding: 0 16px calc(110px + env(safe-area-inset-bottom));
+  }
+  main { max-width: 520px; margin: 0 auto; }
+  button { font: inherit; cursor: pointer; color: inherit; }
+  input[type="text"] {
+    width: 100%; padding: 13px 16px; font-size: 1rem; color: var(--ink);
+    border: 1.5px solid var(--line); border-radius: 14px; background: #fff;
+  }
+  input::placeholder { color: #C2B6AA; }
+  input:focus { outline: none; border-color: var(--coral); }
+  button:focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
+  .hidden { display: none !important; }
+  .card { background: var(--card); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
+  .card h2 { font-size: 1.02rem; margin: 0 0 14px; display: flex; align-items: center; gap: 6px; }
+  label.lbl { display: block; font-weight: 700; font-size: .9rem; margin: 14px 0 6px; }
+
+  /* 알약 버튼 */
+  .pill { min-height: 52px; border: 0; border-radius: 999px; font-size: 1.02rem; font-weight: 800; padding: 0 22px; }
+  .pill.main { background: var(--coral); color: #fff; width: 100%; }
+  .pill.main:active { background: var(--coral-dark); }
+  .pill.main:disabled { background: #F4B9AC; cursor: not-allowed; }
+  .pill.line { background: #fff; color: var(--coral); border: 1.5px solid var(--coral); width: 100%; }
+  .pill.soft { background: var(--coral-soft); color: var(--coral-dark); }
+
+  /* 맨 위: 프로필 */
+  .top {
+    position: sticky; top: 0; z-index: 5; background: var(--bg);
+    display: flex; align-items: center; gap: 12px; padding: 14px 0 12px;
+  }
+  .avatar {
+    width: 44px; height: 44px; border-radius: 50%; flex: none; display: grid; place-items: center;
+    background: var(--coral); color: #fff; font-weight: 800; font-size: 1.1rem;
+  }
+  .who { flex: 1; min-width: 0; text-align: left; background: none; border: 0; padding: 0; }
+  .who .n { font-weight: 800; font-size: 1.02rem; }
+  .who .o { font-size: .85rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .icon-btn { border: 0; background: #fff; width: 40px; height: 40px; border-radius: 50%; font-size: 1.05rem; box-shadow: var(--shadow); flex: none; }
+
+  /* 큰 숫자 + 단계 막대 */
+  .hero { padding: 20px 18px 16px; }
+  .hero .cap { font-size: .9rem; color: var(--muted); font-weight: 700; }
+  .hero .num { display: flex; align-items: center; gap: 10px; margin: 2px 0 16px; }
+  .hero .num .ic { font-size: 2.2rem; }
+  .hero .num b { font-size: 2.8rem; line-height: 1; letter-spacing: -1px; }
+  .hero .num span { font-size: 1.2rem; font-weight: 800; color: var(--muted); }
+  .steps { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; }
+  .steps::before { content: ""; position: absolute; top: 8px; left: 16.6%; right: 16.6%; height: 6px; border-radius: 3px; background: #F3ECE5; }
+  .steps .bar { position: absolute; top: 8px; left: 16.6%; height: 6px; border-radius: 3px; background: var(--coral); transition: width .3s; }
+  .steps .s { position: relative; font-size: .82rem; color: var(--muted); font-weight: 700; }
+  .steps .s i { display: block; width: 22px; height: 22px; margin: 0 auto 6px; border-radius: 50%; background: #fff; border: 3px solid #F3ECE5; position: relative; z-index: 1; }
+  .steps .s.done i { background: var(--coral); border-color: var(--coral); }
+  .steps .s.now i { border-color: var(--coral); }
+  .steps .s.now, .steps .s.done { color: var(--ink); }
+
+  /* 담기 타일 */
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile {
+    border: 0; border-radius: 18px; padding: 16px 12px; min-height: 104px; text-align: left;
+    display: flex; flex-direction: column; justify-content: space-between; font-weight: 800; font-size: 1rem;
+  }
+  .tile .e { font-size: 2rem; line-height: 1; }
+  .tile.cam { background: var(--coral); color: #fff; }
+  .tile.alb { background: var(--sky); color: #fff; }
+  .tile[aria-disabled="true"] { opacity: .45; }
+  .preview { display: flex; gap: 12px; align-items: center; margin-top: 14px; padding: 10px; background: var(--bg); border-radius: 16px; }
+  .preview img { width: 76px; height: 76px; object-fit: cover; border-radius: 12px; }
+  .preview .t { font-weight: 800; }
+  .preview .sz { font-size: .82rem; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chips button { border: 0; background: var(--sun-soft); color: #8A5A00; border-radius: 999px; padding: 7px 14px; font-size: .88rem; font-weight: 700; }
+  #btnAdd { margin-top: 16px; }
+  .badge { display: inline-block; font-size: .7rem; font-weight: 800; color: #8A5A00; background: var(--sun-soft); border-radius: 6px; padding: 1px 6px; margin-left: 4px; vertical-align: 2px; }
+
+  /* 담은 사진: 2열 카드 */
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid li { background: var(--bg); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .grid li.editing { grid-column: 1 / -1; }
+  .grid img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+  .grid .body { padding: 8px 10px 4px; flex: 1; }
+  .grid .t { font-weight: 800; font-size: .9rem; }
+  .grid .p { font-weight: 700; font-size: .88rem; overflow-wrap: anywhere; }
+  .grid .m { font-size: .82rem; color: var(--muted); overflow-wrap: anywhere; }
+  .grid .acts { display: flex; gap: 6px; padding: 6px 8px 10px; }
+  .grid .acts button { flex: 1; border: 0; background: #fff; border-radius: 999px; min-height: 38px; padding: 0 4px; font-size: .78rem; font-weight: 700; white-space: nowrap; }
+  .edit { padding: 4px 10px 12px; }
+  .edit .btns { display: flex; gap: 8px; margin-top: 12px; }
+  .edit .btns .pill { flex: 1; min-height: 46px; }
+  .empty { color: var(--muted); font-size: .92rem; text-align: center; padding: 18px 0 8px; }
+  .empty .e { font-size: 2.2rem; display: block; margin-bottom: 4px; }
+
+  /* 안내 */
+  .msg { border-radius: 14px; padding: 11px 14px; font-size: .9rem; margin: 12px 0 0; font-weight: 600; }
+  .msg:empty { display: none; }
+  .msg.info { background: var(--sky-soft); color: #23609E; }
+  .msg.warn { background: var(--sun-soft); color: #8A5A00; }
+  .msg.err { background: var(--err-soft); color: var(--err); }
+  .msg.ok { background: var(--mint-soft); color: #1C6B50; }
+
+  /* 결과 + 보내기 안내 */
+  .done-head { display: flex; gap: 12px; align-items: center; }
+  .done-head .e { font-size: 2.2rem; }
+  .done-head .fname { font-weight: 800; overflow-wrap: anywhere; }
+  .done-head .sub { font-size: .84rem; color: var(--muted); }
+  .result .pill { margin-top: 10px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  ol.guide { list-style: none; margin: 4px 0 0; padding: 0; }
+  ol.guide li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  ol.guide li:first-child { border-top: 0; }
+  ol.guide .e { font-size: 1.7rem; width: 40px; text-align: center; flex: none; }
+  ol.guide .tt { font-weight: 800; font-size: .95rem; }
+  ol.guide .dd { font-size: .84rem; color: var(--muted); }
+  ol.guide li.key .tt { color: var(--coral-dark); }
+  .tag { display: inline-block; font-size: .72rem; font-weight: 800; background: var(--sky-soft); color: #23609E; border-radius: 999px; padding: 2px 10px; margin-left: 6px; vertical-align: 2px; }
+
+  /* 아래 고정 버튼 */
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(255,245,235,0), var(--bg) 35%); }
+  .dock .in { max-width: 520px; margin: 0 auto; }
+  .dock .pill { box-shadow: 0 6px 16px rgba(242, 102, 74, .35); }
+
+  /* 처음 화면 / 내 정보 */
+  .onboard { position: fixed; inset: 0; z-index: 20; background: var(--bg); overflow-y: auto; padding: 0 20px calc(24px + env(safe-area-inset-bottom)); }
+  .onboard .in { max-width: 440px; margin: 0 auto; padding-top: 9vh; text-align: center; }
+  .onboard .art { width: 120px; height: 120px; margin: 0 auto 18px; border-radius: 36px; background: var(--coral); display: grid; place-items: center; font-size: 3.6rem; transform: rotate(-6deg); box-shadow: 0 10px 24px rgba(242,102,74,.3); }
+  .onboard h1 { font-size: 1.45rem; margin: 0 0 6px; }
+  .onboard p { color: var(--muted); margin: 0 0 22px; font-size: .95rem; }
+  .onboard form { text-align: left; }
+  .onboard .pill { margin-top: 22px; }
+  .onboard .cancel { margin-top: 10px; }
+  .vc-list { text-align: left; margin: 0 0 6px; padding-left: 1.2em; font-size: .95rem; line-height: 1.6; }
+  .vc-list li { margin-bottom: 6px; }
+  .vc-list strong { color: var(--ink); }
+  #voiceConsent .pill { margin-top: 10px; width: 100%; }
+  #voiceConsent .pill:first-of-type { margin-top: 18px; }
+  .check-row { display: flex; gap: 10px; align-items: flex-start; margin-top: 18px; font-size: .9rem; cursor: pointer; }
+  .check-row input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--coral); }
+  .check-row small { display: block; color: var(--muted); font-size: .8rem; }
+  footer { text-align: center; font-size: .78rem; color: var(--muted); margin-top: 18px; }
+</style>
+<style id="design-refresh">
+  /* 2026 visual refresh: calm, trustworthy, mobile-first field utility */
+  :root {
+    --bg: #f3f6fb;
+    --card: #ffffff;
+    --ink: #142033;
+    --muted: #657187;
+    --line: #dfe5ee;
+    --coral: #2563eb;
+    --coral-dark: #1d4ed8;
+    --coral-soft: #e8f0ff;
+    --sky: #0ea5e9;
+    --sky-soft: #e0f2fe;
+    --mint: #059669;
+    --mint-soft: #dcfce7;
+    --sun: #d97706;
+    --sun-soft: #fff7ed;
+    --err: #dc2626;
+    --err-soft: #fef2f2;
+    --navy: #102a49;
+    --navy-2: #174e8f;
+    --radius: 22px;
+    --shadow: 0 12px 34px rgba(16, 42, 73, .075), 0 2px 8px rgba(16, 42, 73, .04);
+  }
+
+  html {
+    min-width: 320px;
+    background: #edf2f8;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100vh;
+    padding: 0 18px calc(122px + env(safe-area-inset-bottom));
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 8% -6%, rgba(191, 219, 254, .75), transparent 31rem),
+      radial-gradient(circle at 96% 16%, rgba(224, 242, 254, .8), transparent 27rem),
+      linear-gradient(180deg, #f7f9fc 0%, var(--bg) 35%, #eef3f9 100%);
+    font-family: "Pretendard Variable", "Pretendard", "SUIT Variable", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    line-height: 1.55;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 30;
+    height: 4px;
+    background: linear-gradient(90deg, #102a49 0%, #2563eb 58%, #38bdf8 100%);
+    pointer-events: none;
+  }
+
+  main {
+    position: relative;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+
+  button,
+  input {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, border-color .18s ease, opacity .18s ease;
+  }
+
+  button:not(:disabled):active {
+    transform: translateY(1px) scale(.99);
+  }
+
+  button:focus-visible,
+  input:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, .25);
+    outline-offset: 3px;
+  }
+
+  input[type="text"] {
+    min-height: 52px;
+    padding: 13px 15px;
+    color: var(--ink);
+    border: 1px solid #d9e1ec;
+    border-radius: 14px;
+    background: #fbfcfe;
+    box-shadow: inset 0 1px 1px rgba(16, 42, 73, .02);
+    transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
+  }
+
+  input[type="text"]:hover {
+    border-color: #c8d3e1;
+  }
+
+  input[type="text"]:focus {
+    border-color: #4f7fe6;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, .10);
+  }
+
+  input::placeholder {
+    color: #98a3b5;
+  }
+
+  .card {
+    margin-bottom: 16px;
+    padding: 21px;
+    border: 1px solid rgba(216, 225, 237, .9);
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, .96);
+    box-shadow: var(--shadow);
+  }
+
+  .card h2 {
+    gap: 10px;
+    margin: 0 0 17px;
+    color: #17253a;
+    font-size: 1.02rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+  }
+
+  .card h2::before {
+    content: "";
+    width: 5px;
+    height: 18px;
+    flex: none;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #2563eb, #38bdf8);
+  }
+
+  label.lbl {
+    margin: 17px 0 7px;
+    color: #334155;
+    font-size: .9rem;
+    font-weight: 750;
+    letter-spacing: -.01em;
+  }
+
+  .pill {
+    min-height: 52px;
+    padding: 0 20px;
+    border-radius: 14px;
+    font-size: .97rem;
+    font-weight: 800;
+    letter-spacing: -.015em;
+  }
+
+  .pill.main {
+    color: #fff;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    box-shadow: 0 8px 18px rgba(37, 99, 235, .22);
+  }
+
+  .pill.main:hover:not(:disabled) {
+    background: linear-gradient(135deg, #2f6df0, #1e49c9);
+    box-shadow: 0 10px 22px rgba(37, 99, 235, .29);
+  }
+
+  .pill.main:active {
+    background: #1d4ed8;
+  }
+
+  .pill.main:disabled {
+    color: #8e9aab;
+    background: #e4e9f0;
+    box-shadow: none;
+  }
+
+  .pill.line {
+    color: #28405f;
+    border: 1px solid #d4deea;
+    background: #fff;
+  }
+
+  .pill.line:hover:not(:disabled) {
+    border-color: #9fb2ca;
+    background: #f7f9fc;
+  }
+
+  .pill.soft {
+    color: #1d4ed8;
+    background: #e8f0ff;
+  }
+
+  /* Profile / app bar */
+  .top {
+    top: 0;
+    z-index: 10;
+    gap: 12px;
+    margin: 0 -5px;
+    padding: 18px 5px 14px;
+    background: linear-gradient(180deg, rgba(247, 249, 252, .97) 72%, rgba(247, 249, 252, 0));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .avatar {
+    width: 46px;
+    height: 46px;
+    border: 1px solid rgba(255, 255, 255, .45);
+    border-radius: 15px;
+    color: #fff;
+    background: linear-gradient(145deg, var(--navy), #2862a9);
+    box-shadow: 0 8px 18px rgba(16, 42, 73, .20);
+    font-size: 1.05rem;
+  }
+
+  .who .n {
+    color: #17253a;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: -.02em;
+  }
+
+  .who .o {
+    margin-top: 1px;
+    color: #748197;
+    font-size: .84rem;
+  }
+
+  .icon-btn {
+    width: 42px;
+    height: 42px;
+    border: 1px solid #dce4ee;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, .9);
+    box-shadow: 0 5px 14px rgba(16, 42, 73, .07);
+  }
+
+  .icon-btn:hover {
+    border-color: #b9c8da;
+    background: #fff;
+  }
+
+  /* Progress hero */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 25px 23px 21px;
+    color: #fff;
+    border: 0;
+    background: linear-gradient(135deg, #102a49 0%, #174e8f 56%, #2563eb 100%);
+    box-shadow: 0 20px 40px rgba(16, 42, 73, .19);
+  }
+
+  .hero::before,
+  .hero::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .hero::before {
+    top: -75px;
+    right: -50px;
+    width: 190px;
+    height: 190px;
+    border: 32px solid rgba(255, 255, 255, .055);
+  }
+
+  .hero::after {
+    right: 14%;
+    bottom: -92px;
+    width: 180px;
+    height: 180px;
+    background: rgba(56, 189, 248, .10);
+    filter: blur(2px);
+  }
+
+  .hero .cap {
+    color: rgba(255, 255, 255, .72);
+    font-size: .84rem;
+    font-weight: 700;
+    letter-spacing: .01em;
+  }
+
+  .hero .num {
+    gap: 11px;
+    margin: 5px 0 23px;
+  }
+
+  .hero .num .ic {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, .15);
+    border-radius: 15px;
+    background: rgba(255, 255, 255, .10);
+    font-size: 1.45rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+  }
+
+  .hero .num b {
+    color: #fff;
+    font-size: 3.15rem;
+    font-weight: 850;
+    letter-spacing: -.06em;
+  }
+
+  .hero .num span {
+    color: rgba(255, 255, 255, .67);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .steps::before {
+    top: 8px;
+    height: 5px;
+    background: rgba(255, 255, 255, .15);
+  }
+
+  .steps .bar {
+    top: 8px;
+    height: 5px;
+    background: linear-gradient(90deg, #7dd3fc, #fff);
+  }
+
+  .steps .s {
+    color: rgba(255, 255, 255, .58);
+    font-size: .78rem;
+    font-weight: 700;
+  }
+
+  .steps .s i {
+    width: 21px;
+    height: 21px;
+    margin-bottom: 7px;
+    border: 3px solid rgba(255, 255, 255, .22);
+    background: #1b4f88;
+    box-shadow: 0 0 0 3px rgba(16, 42, 73, .22);
+  }
+
+  .steps .s.done i {
+    border-color: #fff;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, .13);
+  }
+
+  .steps .s.now i {
+    border-color: #fff;
+    background: #38bdf8;
+  }
+
+  .steps .s.now,
+  .steps .s.done {
+    color: #fff;
+  }
+
+  /* Add-photo actions */
+  .tiles {
+    gap: 11px;
+  }
+
+  .tile {
+    min-height: 116px;
+    padding: 16px;
+    border: 1px solid transparent;
+    border-radius: 18px;
+    font-size: .96rem;
+    letter-spacing: -.015em;
+    box-shadow: none;
+  }
+
+  .tile:hover:not([aria-disabled="true"]) {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 22px rgba(16, 42, 73, .11);
+  }
+
+  .tile .e {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 14px;
+    font-size: 1.45rem;
+  }
+
+  .tile.cam {
+    color: #fff;
+    background: linear-gradient(145deg, #235fbf, #2563eb);
+    box-shadow: 0 10px 22px rgba(37, 99, 235, .18);
+  }
+
+  .tile.cam .e {
+    border: 1px solid rgba(255, 255, 255, .14);
+    background: rgba(255, 255, 255, .13);
+  }
+
+  .tile.alb {
+    color: #1b416f;
+    border-color: #cfe2fa;
+    background: linear-gradient(145deg, #f5f9ff, #e8f2ff);
+  }
+
+  .tile.alb .e {
+    background: #fff;
+    box-shadow: 0 5px 12px rgba(37, 99, 235, .09);
+  }
+
+  .tile[aria-disabled="true"] {
+    opacity: .42;
+    filter: saturate(.4);
+  }
+
+  .preview {
+    margin-top: 15px;
+    padding: 11px;
+    border: 1px solid #dbeafe;
+    border-radius: 16px;
+    background: #f2f7ff;
+  }
+
+  .preview img {
+    width: 78px;
+    height: 78px;
+    border: 1px solid rgba(16, 42, 73, .08);
+    border-radius: 12px;
+    box-shadow: 0 5px 12px rgba(16, 42, 73, .09);
+  }
+
+  .preview .t {
+    color: #1d3554;
+  }
+
+  .chips {
+    gap: 7px;
+    margin-top: 9px;
+  }
+
+  .chips button {
+    min-height: 34px;
+    padding: 7px 13px;
+    color: #3a587d;
+    border: 1px solid #d8e4f2;
+    background: #f5f8fc;
+    font-size: .84rem;
+  }
+
+  .chips button:hover {
+    color: #1d4ed8;
+    border-color: #abc8f5;
+    background: #edf4ff;
+  }
+
+  #btnAdd {
+    margin-top: 19px;
+  }
+
+  .badge {
+    color: #9a5b04;
+    background: #fff4d6;
+  }
+
+  /* Captured-photo cards */
+  .grid {
+    gap: 12px;
+  }
+
+  .grid li {
+    overflow: hidden;
+    border: 1px solid #dee6f0;
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 6px 16px rgba(16, 42, 73, .055);
+  }
+
+  .grid li.editing {
+    border-color: #9dbcf0;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .08);
+  }
+
+  .grid img {
+    background: #edf2f7;
+  }
+
+  .grid .body {
+    padding: 11px 12px 6px;
+  }
+
+  .grid .t {
+    color: #617087;
+    font-size: .79rem;
+    font-weight: 700;
+  }
+
+  .grid .p {
+    margin-top: 3px;
+    color: #17253a;
+    font-size: .92rem;
+    font-weight: 800;
+  }
+
+  .grid .m {
+    margin-top: 2px;
+    color: #748197;
+    font-size: .81rem;
+  }
+
+  .grid .acts {
+    gap: 7px;
+    padding: 8px 9px 10px;
+  }
+
+  .grid .acts button {
+    min-height: 39px;
+    color: #40536d;
+    border: 1px solid #e0e6ee;
+    background: #f8fafc;
+    font-size: .78rem;
+  }
+
+  .grid .acts button:hover {
+    color: #1d4ed8;
+    border-color: #b9cdf0;
+    background: #eef4ff;
+  }
+
+  .edit {
+    padding: 3px 12px 14px;
+    border-top: 1px solid #e6ebf2;
+    background: #fbfcfe;
+  }
+
+  .empty {
+    margin-top: 2px;
+    padding: 26px 14px;
+    color: #748197;
+    border: 1px dashed #cbd5e1;
+    border-radius: 16px;
+    background: #f8fafc;
+  }
+
+  .empty .e {
+    opacity: .82;
+  }
+
+  /* Feedback and results */
+  .msg {
+    padding: 12px 14px;
+    border: 1px solid transparent;
+    border-radius: 13px;
+    font-size: .88rem;
+    font-weight: 650;
+  }
+
+  .msg.info {
+    color: #245d9b;
+    border-color: #cbe5fb;
+    background: #eff8ff;
+  }
+
+  .msg.warn {
+    color: #924f08;
+    border-color: #fed7aa;
+    background: #fff8ed;
+  }
+
+  .msg.err {
+    color: #b91c1c;
+    border-color: #fecaca;
+    background: #fff3f3;
+  }
+
+  .msg.ok {
+    color: #05724e;
+    border-color: #b7ead6;
+    background: #ecfdf5;
+  }
+
+  .result {
+    border-color: #bbdfd2;
+    background: linear-gradient(145deg, #fff 0%, #f2fcf8 100%);
+  }
+
+  .done-head {
+    align-items: flex-start;
+  }
+
+  .done-head .e {
+    display: grid;
+    width: 48px;
+    height: 48px;
+    flex: none;
+    place-items: center;
+    border-radius: 15px;
+    background: #dcfce7;
+    font-size: 1.55rem;
+  }
+
+  .done-head .fname {
+    margin-top: 2px;
+    color: #145b44;
+  }
+
+  .result .pill {
+    margin-top: 11px;
+  }
+
+  .row2 {
+    gap: 9px;
+  }
+
+  ol.guide li {
+    gap: 13px;
+    padding: 12px 0;
+    border-color: #e6ebf2;
+  }
+
+  ol.guide .e {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 13px;
+    background: #f1f5f9;
+    font-size: 1.35rem;
+  }
+
+  ol.guide .tt {
+    color: #26374e;
+  }
+
+  ol.guide li.key .tt {
+    color: #1d4ed8;
+  }
+
+  .tag {
+    color: #245d9b;
+    background: #e6f3ff;
+  }
+
+  /* Fixed primary action */
+  .dock {
+    padding: 13px 18px calc(13px + env(safe-area-inset-bottom));
+    border-top: 1px solid rgba(210, 220, 233, .82);
+    background: rgba(248, 250, 252, .86);
+    box-shadow: 0 -8px 30px rgba(16, 42, 73, .07);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .dock .in {
+    max-width: 640px;
+  }
+
+  .dock .pill {
+    box-shadow: 0 9px 22px rgba(37, 99, 235, .28);
+  }
+
+  .dock .pill:disabled {
+    box-shadow: none;
+  }
+
+  /* Profile dialog */
+  .onboard {
+    display: grid;
+    min-height: 100%;
+    padding: 24px 18px calc(24px + env(safe-area-inset-bottom));
+    place-items: center;
+    background:
+      radial-gradient(circle at 18% 5%, rgba(125, 211, 252, .28), transparent 30rem),
+      radial-gradient(circle at 94% 92%, rgba(37, 99, 235, .18), transparent 28rem),
+      linear-gradient(145deg, #edf5ff, #f7f9fc 54%, #edf2f8);
+  }
+
+  .onboard .in {
+    width: 100%;
+    max-width: 460px;
+    margin: auto;
+    padding: 34px 28px 28px;
+    text-align: center;
+    border: 1px solid rgba(214, 224, 237, .9);
+    border-radius: 28px;
+    background: rgba(255, 255, 255, .93);
+    box-shadow: 0 26px 70px rgba(16, 42, 73, .16);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .onboard .art {
+    width: 86px;
+    height: 86px;
+    margin-bottom: 21px;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 25px;
+    background: linear-gradient(145deg, #102a49, #2563eb);
+    box-shadow: 0 16px 34px rgba(37, 99, 235, .24);
+    font-size: 2.65rem;
+    transform: none;
+  }
+
+  .onboard h1 {
+    margin-bottom: 8px;
+    color: #13243b;
+    font-size: 1.55rem;
+    font-weight: 850;
+    letter-spacing: -.04em;
+  }
+
+  .onboard p {
+    max-width: 330px;
+    margin: 0 auto 24px;
+    color: #6c788c;
+    font-size: .94rem;
+  }
+
+  .onboard form {
+    text-align: left;
+  }
+
+  .onboard .pill {
+    margin-top: 23px;
+  }
+
+  .onboard .cancel {
+    margin-top: 10px;
+  }
+
+  footer {
+    margin: 21px 8px 2px;
+    color: #7b879a;
+    font-size: .8rem;
+    line-height: 1.55;
+  }
+
+  @media (max-width: 390px) {
+    body {
+      padding-right: 13px;
+      padding-left: 13px;
+    }
+
+    .card {
+      padding: 18px;
+      border-radius: 20px;
+    }
+
+    .tiles,
+    .row2 {
+      grid-template-columns: 1fr;
+    }
+
+    .tile {
+      min-height: 92px;
+    }
+
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .onboard .in {
+      padding: 29px 21px 23px;
+    }
+  }
+
+  @media (min-width: 860px) {
+    body {
+      padding: 0 28px calc(126px + env(safe-area-inset-bottom));
+    }
+
+    main {
+      display: grid;
+      max-width: 980px;
+      grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    main > .top,
+    main > .hero,
+    main > #result,
+    main > #guideCard,
+    main > #buildMsg,
+    main > footer {
+      grid-column: 1 / -1;
+    }
+
+    main > .card {
+      margin-bottom: 0;
+    }
+
+    .top {
+      padding-top: 23px;
+      padding-bottom: 17px;
+    }
+
+    .hero {
+      display: grid;
+      min-height: 236px;
+      padding: 32px 34px 27px;
+      grid-template-columns: .82fr 1.18fr;
+      grid-template-rows: auto 1fr;
+      column-gap: 45px;
+      align-items: end;
+    }
+
+    .hero .cap {
+      grid-column: 1;
+      align-self: end;
+    }
+
+    .hero .num {
+      grid-column: 1;
+      grid-row: 2;
+      margin: 7px 0 0;
+      align-self: start;
+    }
+
+    .steps {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      width: 100%;
+      align-self: center;
+    }
+
+    .dock .in {
+      max-width: 980px;
+    }
+
+    .dock .pill {
+      min-height: 56px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      scroll-behavior: auto !important;
+      transition-duration: .01ms !important;
+      animation-duration: .01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+</style>
+<style id="upgrade-2026">
+  /* 2025 Mocha warmth + 2026 Cloud clarity, adapted for an accessible work tool */
+  :root {
+    --bg: #f5f4f0;
+    --card: #fffefa;
+    --ink: #1d2836;
+    --muted: #687386;
+    --line: #dde1e5;
+    --coral: #4d63db;
+    --coral-dark: #3549b8;
+    --coral-soft: #eceefe;
+    --navy: #1b2840;
+    --navy-2: #394d7a;
+    --mocha: #8d6f5d;
+    --mocha-deep: #684c3c;
+    --mocha-soft: #eee3da;
+    --cloud: #f8f7f3;
+    --teal: #137f79;
+    --teal-soft: #def4f0;
+    --violet: #7568c9;
+    --shadow: 0 16px 44px rgba(38, 44, 62, .08), 0 2px 8px rgba(38, 44, 62, .04);
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 8% -4%, rgba(117, 104, 201, .14), transparent 30rem),
+      radial-gradient(circle at 96% 18%, rgba(19, 127, 121, .11), transparent 27rem),
+      radial-gradient(circle at 20% 92%, rgba(141, 111, 93, .10), transparent 30rem),
+      linear-gradient(180deg, #faf9f6 0%, var(--bg) 46%, #f0f1f2 100%);
+  }
+
+  body::before {
+    background: linear-gradient(90deg, var(--mocha) 0%, var(--violet) 48%, var(--teal) 100%);
+  }
+
+  .card {
+    border-color: rgba(218, 217, 214, .9);
+    background: rgba(255, 254, 250, .96);
+  }
+
+  .card h2::before {
+    background: linear-gradient(180deg, var(--violet), var(--teal));
+  }
+
+  .top {
+    background: linear-gradient(180deg, rgba(250, 249, 246, .97) 72%, rgba(250, 249, 246, 0));
+  }
+
+  .avatar {
+    background: linear-gradient(145deg, #273753, #5666aa);
+  }
+
+  .hero {
+    background: linear-gradient(135deg, #18253b 0%, #3d4e82 53%, #7568c9 100%);
+  }
+
+  .hero::after {
+    background: rgba(94, 234, 212, .13);
+  }
+
+  .steps .bar {
+    background: linear-gradient(90deg, #8ee3d8, #fff4ea);
+  }
+
+  .steps .s i {
+    background: #3d4e82;
+  }
+
+  .steps .s.now i {
+    background: #35b9ad;
+  }
+
+  .pill.main {
+    background: linear-gradient(135deg, #5168df, #374bb9);
+    box-shadow: 0 9px 22px rgba(77, 99, 219, .25);
+  }
+
+  .pill.main:hover:not(:disabled) {
+    background: linear-gradient(135deg, #5f75e6, #3b4fb8);
+  }
+
+  .tile.cam {
+    background: linear-gradient(145deg, #465ecf, #6274df);
+  }
+
+  .tile.alb {
+    color: #315c66;
+    border-color: #cbe4e0;
+    background: linear-gradient(145deg, #f5fbfa, #e4f4f1);
+  }
+
+  .trip-card {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .trip-card::after {
+    content: "";
+    position: absolute;
+    top: -58px;
+    right: -55px;
+    width: 140px;
+    height: 140px;
+    border: 22px solid rgba(141, 111, 93, .07);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  .section-title-row {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  .section-title-row h2 {
+    margin-bottom: 18px;
+  }
+
+  .status-chip {
+    display: inline-flex;
+    min-height: 29px;
+    align-items: center;
+    padding: 5px 10px;
+    color: #6c5547;
+    border: 1px solid #dfcfc4;
+    border-radius: 999px;
+    background: #f6ede6;
+    font-size: .76rem;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+
+  .form-grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px 14px;
+  }
+
+  .field {
+    min-width: 0;
+  }
+
+  .required {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 1px 6px;
+    color: #704d38;
+    border-radius: 999px;
+    background: var(--mocha-soft);
+    font-size: .69rem;
+    font-weight: 800;
+    vertical-align: 1px;
+  }
+
+  input[type="datetime-local"],
+  textarea {
+    width: 100%;
+    min-height: 52px;
+    padding: 13px 15px;
+    color: var(--ink);
+    border: 1px solid #d9dee4;
+    border-radius: 14px;
+    background: #fcfcfa;
+    font: inherit;
+    font-size: 1rem;
+    transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
+  }
+
+  textarea {
+    min-height: 104px;
+    padding-right: 116px;
+    resize: vertical;
+    line-height: 1.55;
+  }
+
+  input[type="datetime-local"]:focus,
+  textarea:focus {
+    outline: none;
+    border-color: #6f7ed8;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(77, 99, 219, .10);
+  }
+
+  .input-action {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+
+  .input-action > input,
+  .input-action > textarea {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .textarea-action {
+    position: relative;
+    display: block;
+  }
+
+  .textarea-action .voice-btn {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+  }
+
+  .assist-btn {
+    min-width: 76px;
+    padding: 0 13px;
+    color: #3c4c63;
+    border: 1px solid #d6dce4;
+    border-radius: 13px;
+    background: #f8f9fa;
+    font-size: .86rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .assist-btn:hover:not(:disabled) {
+    color: #3549b8;
+    border-color: #b8c2ed;
+    background: #f0f2ff;
+  }
+
+  .assist-btn.compact {
+    min-width: 58px;
+  }
+
+  .assist-btn.gps-btn {
+    min-width: 92px;
+    color: #116761;
+    border-color: #bee0dc;
+    background: #ecf8f6;
+  }
+
+  .voice-btn.listening {
+    color: #fff;
+    border-color: #b4535c;
+    background: #b4535c;
+    box-shadow: 0 0 0 4px rgba(180, 83, 92, .12);
+  }
+
+  .companion-list {
+    display: flex;
+    min-height: 8px;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 9px;
+  }
+
+  .companion-chip {
+    display: inline-flex;
+    min-height: 34px;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 8px 5px 12px;
+    color: #684c3c;
+    border: 1px solid #dfcfc4;
+    border-radius: 999px;
+    background: #f5ece5;
+    font-size: .84rem;
+    font-weight: 750;
+  }
+
+  .companion-chip button {
+    display: grid;
+    width: 23px;
+    height: 23px;
+    place-items: center;
+    padding: 0;
+    color: #7b6253;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .68);
+  }
+
+  .gps-panel {
+    display: grid;
+    margin-top: 12px;
+    padding: 14px;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px 12px;
+    border: 1px solid #bddfdc;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #f5fbfa, #e9f6f4);
+  }
+
+  .gps-icon {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    color: #fff;
+    border-radius: 12px;
+    background: var(--teal);
+    font-size: 1.35rem;
+    font-weight: 800;
+  }
+
+  .gps-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+  }
+
+  .gps-copy strong {
+    color: #125d58;
+    font-size: .9rem;
+  }
+
+  .gps-copy span {
+    color: #55736f;
+    font-size: .78rem;
+    overflow-wrap: anywhere;
+  }
+
+  .gps-copy #gpsPrivacy {
+    margin-top: 2px;
+    color: #73847f;
+  }
+
+  .gps-actions {
+    display: flex;
+    grid-column: 1 / -1;
+    gap: 8px;
+  }
+
+  .gps-actions button {
+    min-height: 38px;
+    padding: 0 13px;
+    color: #315c58;
+    border: 1px solid #c4ddda;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, .78);
+    font-size: .82rem;
+    font-weight: 750;
+  }
+
+  .map-wrap {
+    grid-column: 1 / -1;
+    overflow: hidden;
+    border: 1px solid #c9dcda;
+    border-radius: 13px;
+    background: #fff;
+  }
+
+  .map-wrap iframe {
+    display: block;
+    width: 100%;
+    height: 230px;
+    border: 0;
+    background: #e8ecec;
+  }
+
+  .map-wrap p {
+    margin: 0;
+    padding: 9px 12px;
+    color: #71807d;
+    background: #f8faf9;
+    font-size: .75rem;
+  }
+
+  .privacy-note {
+    margin-top: 7px;
+    color: #7a8493;
+    font-size: .78rem;
+  }
+
+  .review {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    overflow-y: auto;
+    padding: 22px 16px calc(30px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(circle at 8% 0%, rgba(117, 104, 201, .18), transparent 28rem),
+      radial-gradient(circle at 95% 90%, rgba(19, 127, 121, .14), transparent 26rem),
+      rgba(244, 244, 241, .97);
+  }
+
+  .review-in {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 25px;
+    border: 1px solid #dcddd9;
+    border-radius: 26px;
+    background: rgba(255, 254, 250, .98);
+    box-shadow: 0 28px 80px rgba(33, 40, 57, .16);
+  }
+
+  .review-top {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e5e4e0;
+  }
+
+  .review-kicker {
+    color: var(--teal);
+    font-size: .76rem;
+    font-weight: 850;
+    letter-spacing: .08em;
+  }
+
+  .review-top h1 {
+    margin: 3px 0 0;
+    color: #1d2836;
+    font-size: 1.45rem;
+    line-height: 1.25;
+    letter-spacing: -.04em;
+  }
+
+  .review-warnings {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .review-warning {
+    padding: 11px 13px;
+    color: #8a530c;
+    border: 1px solid #eed3aa;
+    border-radius: 12px;
+    background: #fff8eb;
+    font-size: .86rem;
+    font-weight: 650;
+  }
+
+  .review-summary {
+    display: grid;
+    margin-top: 18px;
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .review-row {
+    display: grid;
+    padding: 12px 14px;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 12px;
+    border: 1px solid #e3e4e1;
+    border-radius: 13px;
+    background: #fbfaf7;
+  }
+
+  .review-row dt {
+    color: #7a6a60;
+    font-size: .82rem;
+    font-weight: 800;
+  }
+
+  .review-row dd {
+    margin: 0;
+    color: #263244;
+    font-size: .9rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .review-subtitle {
+    margin: 25px 0 11px;
+    color: #263244;
+    font-size: 1rem;
+  }
+
+  .review-photos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .review-photo {
+    overflow: hidden;
+    border: 1px solid #dedfdd;
+    border-radius: 15px;
+    background: #fff;
+  }
+
+  .review-photo img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: #edf0f2;
+  }
+
+  .review-photo div {
+    padding: 10px 11px;
+  }
+
+  .review-photo strong,
+  .review-photo span {
+    display: block;
+  }
+
+  .review-photo strong {
+    color: #28364a;
+    font-size: .85rem;
+  }
+
+  .review-photo span {
+    color: #737e8e;
+    font-size: .77rem;
+  }
+
+  .review-actions {
+    display: grid;
+    margin-top: 22px;
+    grid-template-columns: .8fr 1.2fr;
+    gap: 9px;
+  }
+
+  @media (max-width: 390px) {
+    .section-title-row {
+      display: block;
+    }
+
+    .status-chip {
+      margin: -8px 0 11px 14px;
+    }
+
+    .input-action {
+      align-items: stretch;
+    }
+
+    .input-action:not(.textarea-action) {
+      flex-wrap: wrap;
+    }
+
+    .input-action:not(.textarea-action) > input {
+      flex-basis: calc(100% - 104px);
+    }
+
+    .review-in {
+      padding: 20px 17px;
+      border-radius: 22px;
+    }
+
+    .review-row {
+      grid-template-columns: 1fr;
+      gap: 2px;
+    }
+
+    .review-photos,
+    .review-actions {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (min-width: 700px) {
+    .form-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .review-summary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .review-row.wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 860px) {
+    main > .trip-card {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
+<style id="miro-inspired-ui">
+  /* Miro-inspired visual workspace: white canvas, black pills, sticky-note pastels */
+  :root {
+    --bg: #f7f8fa;
+    --card: #ffffff;
+    --ink: #1c1c1e;
+    --muted: #6b6f7e;
+    --line: #e0e2e8;
+    --coral: #4262ff;
+    --coral-dark: #2a41b6;
+    --coral-soft: #f5f3ff;
+    --sky: #4262ff;
+    --sky-soft: #edf0ff;
+    --mint: #00a884;
+    --mint-soft: #c3faf5;
+    --sun: #fcb900;
+    --sun-soft: #fff4c4;
+    --err: #8e1b24;
+    --err-soft: #fbd4d4;
+    --navy: #050038;
+    --navy-2: #1c1c1e;
+    --miro-yellow: #ffd02f;
+    --miro-blue: #4262ff;
+    --miro-coral: #ffc6c6;
+    --miro-rose: #fde0f0;
+    --miro-teal: #c3faf5;
+    --miro-orange: #ffe6cd;
+    --radius: 20px;
+    --shadow: 0 1px 2px rgba(5, 0, 56, .04);
+  }
+
+  html {
+    background: var(--bg);
+  }
+
+  body {
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 5% 2%, rgba(255, 208, 47, .18), transparent 24rem),
+      radial-gradient(circle at 98% 16%, rgba(195, 250, 245, .32), transparent 25rem),
+      linear-gradient(180deg, #fff 0%, var(--bg) 52%, #fff 100%);
+    font-family: "Pretendard Variable", "Pretendard", "SUIT Variable", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  body::before {
+    height: 5px;
+    background: var(--miro-yellow);
+  }
+
+  main {
+    max-width: 680px;
+  }
+
+  button {
+    transition: transform .16s ease, background-color .16s ease, border-color .16s ease, box-shadow .16s ease;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 3px solid rgba(66, 98, 255, .25);
+    outline-offset: 3px;
+  }
+
+  .card {
+    padding: 24px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: var(--shadow);
+  }
+
+  .card h2 {
+    color: var(--ink);
+    font-size: 1.08rem;
+    font-weight: 600;
+    letter-spacing: -.025em;
+  }
+
+  .card h2::before {
+    display: none;
+  }
+
+  label.lbl {
+    color: #2c2c34;
+    font-weight: 600;
+  }
+
+  input[type="text"],
+  input[type="datetime-local"],
+  textarea {
+    min-height: 48px;
+    border: 1px solid #c7cad5;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: none;
+  }
+
+  input[type="text"]:focus,
+  input[type="datetime-local"]:focus,
+  textarea:focus {
+    border: 2px solid var(--miro-blue);
+    background: #fff;
+    box-shadow: none;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #8e91a0;
+  }
+
+  .pill {
+    min-height: 50px;
+    border-radius: 999px;
+    font-size: .92rem;
+    font-weight: 600;
+  }
+
+  .pill.main {
+    color: #fff;
+    background: #1c1c1e;
+    box-shadow: none;
+  }
+
+  .pill.main:hover:not(:disabled) {
+    background: #2c2c34;
+    box-shadow: 0 4px 12px rgba(5, 0, 56, .10);
+  }
+
+  .pill.main:active {
+    background: #050038;
+  }
+
+  .pill.main:disabled {
+    color: #a5a8b5;
+    background: #e0e2e8;
+  }
+
+  .pill.line {
+    color: #1c1c1e;
+    border: 1px solid #c7cad5;
+    background: #fff;
+  }
+
+  .pill.line:hover:not(:disabled) {
+    border-color: #1c1c1e;
+    background: #fafbfc;
+  }
+
+  /* Brand header */
+  .top {
+    z-index: 12;
+    display: flex;
+    gap: 16px;
+    margin: 0 -6px;
+    padding: 18px 6px 14px;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .97) 76%, rgba(255, 255, 255, 0));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .brand-lockup,
+  .user-zone {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+  }
+
+  .brand-lockup {
+    gap: 10px;
+    flex: none;
+  }
+
+  .app-mark {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    place-items: center;
+    border: 1px solid #f0bc00;
+    border-radius: 13px;
+    background: var(--miro-yellow);
+    box-shadow: 0 4px 0 rgba(5, 0, 56, .10);
+    font-size: 1.35rem;
+    transform: rotate(-2deg);
+  }
+
+  .brand-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+  }
+
+  .brand-copy strong {
+    color: #050038;
+    font-size: 1.03rem;
+    font-weight: 600;
+    letter-spacing: -.035em;
+    white-space: nowrap;
+  }
+
+  .brand-copy span {
+    color: #6b6f7e;
+    font-size: .73rem;
+    white-space: nowrap;
+  }
+
+  .user-zone {
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--miro-blue);
+    box-shadow: none;
+    font-size: .9rem;
+    font-weight: 600;
+  }
+
+  .who {
+    flex: 0 1 auto;
+  }
+
+  .who .n {
+    color: #1c1c1e;
+    font-size: .88rem;
+    font-weight: 600;
+  }
+
+  .who .o {
+    color: #8e91a0;
+    font-size: .72rem;
+  }
+
+  .icon-btn {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #e0e2e8;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: none;
+  }
+
+  /* Board hero */
+  .hero {
+    position: relative;
+    display: grid;
+    min-height: 0;
+    padding: 28px;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    color: #1c1c1e;
+    border: 1px solid #eed681;
+    border-radius: 28px;
+    background: #fff4c4;
+    box-shadow: none;
+  }
+
+  .hero::before {
+    top: 18px;
+    right: 24px;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--miro-coral);
+    transform: rotate(8deg);
+    box-shadow: 0 2px 4px rgba(5, 0, 56, .08);
+  }
+
+  .hero::after {
+    right: 70px;
+    bottom: 20px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--miro-teal);
+    filter: none;
+  }
+
+  .hero-copy,
+  .hero-side {
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero .cap {
+    display: inline-flex;
+    width: fit-content;
+    min-height: 28px;
+    align-items: center;
+    padding: 4px 10px;
+    color: #1c1c1e;
+    border: 1px solid #e5b900;
+    border-radius: 999px;
+    background: var(--miro-yellow);
+    font-size: .74rem;
+    font-weight: 600;
+  }
+
+  .hero-copy h1 {
+    margin: 13px 0 8px;
+    color: #050038;
+    font-size: clamp(2rem, 9vw, 3rem);
+    font-weight: 600;
+    line-height: 1.03;
+    letter-spacing: -.065em;
+  }
+
+  .hero-copy p {
+    max-width: 350px;
+    margin: 0;
+    color: #555a6a;
+    font-size: .92rem;
+  }
+
+  .hero-side {
+    padding: 18px;
+    border: 1px solid rgba(5, 0, 56, .08);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .80);
+    box-shadow: 0 12px 32px -4px rgba(5, 0, 56, .08);
+  }
+
+  .hero .num {
+    margin: 0 0 20px;
+  }
+
+  .hero .num .ic {
+    width: 44px;
+    height: 44px;
+    border: 1px solid #e0e2e8;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: none;
+  }
+
+  .hero .num b {
+    color: #050038;
+    font-size: 2.75rem;
+    font-weight: 600;
+  }
+
+  .hero .num span {
+    color: #6b6f7e;
+    font-weight: 500;
+  }
+
+  .steps::before {
+    background: #e0e2e8;
+  }
+
+  .steps .bar {
+    background: #1c1c1e;
+  }
+
+  .steps .s {
+    color: #8e91a0;
+    font-weight: 500;
+  }
+
+  .steps .s i {
+    border-color: #c7cad5;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, .82);
+  }
+
+  .steps .s.done i {
+    border-color: #1c1c1e;
+    background: #1c1c1e;
+  }
+
+  .steps .s.now i {
+    border-color: #1c1c1e;
+    background: var(--miro-yellow);
+  }
+
+  .steps .s.now,
+  .steps .s.done {
+    color: #1c1c1e;
+  }
+
+  /* Pastel work cards */
+  .trip-card {
+    border-color: #e4ddff;
+    border-radius: 28px;
+    background: #f5f3ff;
+  }
+
+  .trip-card::after {
+    top: 22px;
+    right: 28px;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 5px;
+    background: var(--miro-yellow);
+    transform: rotate(5deg);
+  }
+
+  .section-title-row h2 {
+    font-size: 1.2rem;
+  }
+
+  .status-chip {
+    color: #746019;
+    border-color: #f0df9f;
+    background: #fff8e0;
+    font-weight: 600;
+  }
+
+  .required {
+    color: #600000;
+    background: var(--miro-coral);
+  }
+
+  .assist-btn {
+    min-height: 44px;
+    color: #1c1c1e;
+    border: 1px solid #c7cad5;
+    border-radius: 999px;
+    background: #fff;
+    font-weight: 600;
+  }
+
+  .assist-btn:hover:not(:disabled) {
+    color: #fff;
+    border-color: #1c1c1e;
+    background: #1c1c1e;
+  }
+
+  .assist-btn.gps-btn {
+    color: #187574;
+    border-color: #8edfd8;
+    background: var(--miro-teal);
+  }
+
+  .voice-btn {
+    border-color: #e9b9d7;
+    background: var(--miro-rose);
+  }
+
+  .voice-btn.listening {
+    color: #fff;
+    border-color: var(--miro-blue);
+    background: var(--miro-blue);
+  }
+
+  .companion-chip {
+    color: #600000;
+    border-color: #eeb7b7;
+    background: var(--miro-coral);
+    font-weight: 600;
+  }
+
+  .capture-card {
+    background: #fff;
+  }
+
+  .tiles {
+    gap: 12px;
+  }
+
+  .tile {
+    min-height: 118px;
+    border-radius: 24px;
+    box-shadow: none;
+    font-weight: 600;
+  }
+
+  .tile.cam {
+    color: #1c1c1e;
+    border-color: #eeb7b7;
+    background: var(--miro-coral);
+    box-shadow: none;
+  }
+
+  .tile.cam .e,
+  .tile.alb .e {
+    border: 1px solid rgba(5, 0, 56, .08);
+    background: rgba(255, 255, 255, .76);
+    box-shadow: none;
+  }
+
+  .tile.alb {
+    color: #1c1c1e;
+    border-color: #8edfd8;
+    background: var(--miro-teal);
+  }
+
+  .tile:hover:not([aria-disabled="true"]) {
+    transform: translateY(-2px) rotate(-.35deg);
+    box-shadow: 0 8px 18px rgba(5, 0, 56, .08);
+  }
+
+  .preview {
+    border-color: #d8dcff;
+    background: #f5f3ff;
+  }
+
+  .chips button {
+    color: #555a6a;
+    border-color: #e0e2e8;
+    border-radius: 999px;
+    background: #f7f8fa;
+    font-weight: 500;
+  }
+
+  .chips button:hover {
+    color: #fff;
+    border-color: var(--miro-blue);
+    background: var(--miro-blue);
+  }
+
+  .gps-panel {
+    border-color: #8edfd8;
+    border-radius: 20px;
+    background: var(--miro-teal);
+  }
+
+  .gps-icon {
+    color: #fff;
+    background: #187574;
+  }
+
+  .gps-copy strong,
+  .gps-copy span {
+    color: #184f4f;
+  }
+
+  .gps-actions button {
+    border-color: rgba(24, 117, 116, .24);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .78);
+    font-weight: 600;
+  }
+
+  .map-wrap {
+    border-color: rgba(24, 117, 116, .28);
+    border-radius: 16px;
+  }
+
+  .board-card {
+    background: #fff;
+  }
+
+  .grid {
+    gap: 12px;
+  }
+
+  .grid li {
+    border-color: #e0e2e8;
+    border-radius: 20px;
+    box-shadow: none;
+  }
+
+  .grid li:nth-child(4n + 1) .body { background: #fff8e0; }
+  .grid li:nth-child(4n + 2) .body { background: #edfdfa; }
+  .grid li:nth-child(4n + 3) .body { background: #fff1f9; }
+  .grid li:nth-child(4n) .body { background: #fff4eb; }
+
+  .grid .t {
+    color: #6b6f7e;
+    font-weight: 500;
+  }
+
+  .grid .p {
+    color: #1c1c1e;
+    font-weight: 600;
+  }
+
+  .grid .acts {
+    background: #fff;
+  }
+
+  .grid .acts button {
+    border-radius: 999px;
+    font-weight: 600;
+  }
+
+  .badge,
+  .tag {
+    border-radius: 999px;
+  }
+
+  .empty {
+    border-color: #c7cad5;
+    border-radius: 20px;
+    background: #fafbfc;
+  }
+
+  .msg {
+    border-radius: 14px;
+    font-weight: 500;
+  }
+
+  .msg.info {
+    color: #2a41b6;
+    border-color: #cbd3ff;
+    background: #f5f3ff;
+  }
+
+  .msg.warn {
+    color: #746019;
+    border-color: #eed681;
+    background: #fff8e0;
+  }
+
+  .msg.err {
+    color: #600000;
+    border-color: #e3c5c5;
+    background: #fbd4d4;
+  }
+
+  .msg.ok {
+    color: #006b49;
+    border-color: #83ddbf;
+    background: #dcf9ed;
+  }
+
+  .result {
+    border-color: #8ddbbb;
+    background: #dcf9ed;
+  }
+
+  .done-head .e {
+    background: #fff;
+  }
+
+  /* Fixed black CTA */
+  .dock {
+    border-top-color: rgba(224, 226, 232, .9);
+    background: rgba(255, 255, 255, .90);
+    box-shadow: 0 -8px 24px rgba(5, 0, 56, .05);
+  }
+
+  .dock .pill {
+    box-shadow: none;
+  }
+
+  /* Review board */
+  .review {
+    background:
+      radial-gradient(circle at 7% 4%, rgba(255, 208, 47, .22), transparent 26rem),
+      radial-gradient(circle at 96% 92%, rgba(195, 250, 245, .35), transparent 26rem),
+      #f7f8fa;
+  }
+
+  .review-in {
+    border-color: #e0e2e8;
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: 0 16px 48px -8px rgba(5, 0, 56, .12);
+  }
+
+  .review-kicker {
+    display: inline-flex;
+    padding: 4px 10px;
+    color: #1c1c1e;
+    border-radius: 999px;
+    background: var(--miro-yellow);
+  }
+
+  .review-top h1 {
+    color: #050038;
+    font-weight: 600;
+  }
+
+  .review-warning {
+    color: #600000;
+    border-color: #eeb7b7;
+    background: #fde7e7;
+  }
+
+  .review-row {
+    border-color: #e0e2e8;
+    border-radius: 14px;
+    background: #fafbfc;
+  }
+
+  .review-row:nth-child(3n + 1) { background: #fff8e0; }
+  .review-row:nth-child(3n + 2) { background: #edfdfa; }
+  .review-row:nth-child(3n) { background: #fff1f9; }
+
+  .review-row dt {
+    color: #555a6a;
+    font-weight: 600;
+  }
+
+  .review-row dd {
+    color: #1c1c1e;
+    font-weight: 500;
+  }
+
+  .review-photo {
+    border-radius: 20px;
+    box-shadow: none;
+  }
+
+  /* Onboarding */
+  .onboard {
+    background:
+      radial-gradient(circle at 8% 4%, rgba(255, 208, 47, .28), transparent 25rem),
+      radial-gradient(circle at 92% 92%, rgba(253, 224, 240, .55), transparent 25rem),
+      #f7f8fa;
+  }
+
+  .onboard .in {
+    border-color: #e0e2e8;
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: 0 16px 48px -8px rgba(5, 0, 56, .10);
+  }
+
+  .onboard .art {
+    color: #1c1c1e;
+    border-color: #f0bc00;
+    border-radius: 24px;
+    background: var(--miro-yellow);
+    box-shadow: 0 5px 0 rgba(5, 0, 56, .12);
+    transform: rotate(-3deg);
+  }
+
+  .onboard h1 {
+    color: #050038;
+    font-weight: 600;
+  }
+
+  footer {
+    color: #6b6f7e;
+  }
+
+  @media (max-width: 540px) {
+    .top {
+      gap: 10px;
+    }
+
+    .brand-copy span,
+    .who .o {
+      display: none;
+    }
+
+    .brand-copy strong {
+      font-size: .92rem;
+    }
+
+    .app-mark {
+      width: 42px;
+      height: 42px;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+    }
+
+    .who .n {
+      max-width: 88px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .card {
+      padding: 20px;
+    }
+
+    .hero {
+      padding: 23px;
+    }
+
+    .hero-copy h1 {
+      font-size: 2.05rem;
+    }
+  }
+
+  @media (max-width: 380px) {
+    .brand-copy {
+      display: none;
+    }
+
+    .who .n {
+      max-width: 105px;
+    }
+  }
+
+  @media (min-width: 860px) {
+    main {
+      max-width: 1080px;
+    }
+
+    .dock .in {
+      max-width: 1080px;
+    }
+
+    .hero {
+      min-height: 270px;
+      padding: 36px;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 42px;
+      align-items: center;
+    }
+
+    .hero .cap,
+    .hero .num,
+    .hero .steps {
+      grid-column: auto;
+      grid-row: auto;
+    }
+
+    .hero-copy h1 {
+      font-size: 3.35rem;
+    }
+
+    .hero-side {
+      padding: 24px;
+    }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="brand-lockup" aria-label="출장복명서 현장 기록 보드">
+      <div class="app-mark" aria-hidden="true">🧳</div>
+      <div class="brand-copy"><strong>출장복명서</strong><span>현장 기록 보드</span></div>
+    </div>
+    <div class="user-zone">
+      <div class="avatar" id="avatar" aria-hidden="true">?</div>
+      <button class="who" id="who" type="button" aria-label="내 정보 고치기">
+        <div class="n" id="whoName">이름을 적어 주세요</div>
+        <div class="o" id="whoOrg">소속 · 직위</div>
+      </button>
+      <button id="editProfile" class="icon-btn" type="button" aria-label="내 정보 고치기">✏️</button>
+    </div>
+  </header>
+
+  <!-- 큰 숫자 + 단계 -->
+  <section class="card hero" aria-label="진행 상황">
+    <div class="hero-copy">
+      <div class="cap">현장 기록 보드</div>
+      <h1>출장 기록을<br>한 번에</h1>
+      <p>사진과 메모를 담으면 복명서 초안까지 정리해요.</p>
+    </div>
+    <div class="hero-side">
+      <div class="num"><span class="ic" aria-hidden="true">📷</span><b id="bigCount">0</b><span id="bigMax">/ 6장</span></div>
+      <div class="steps" aria-label="단계">
+        <div class="bar" id="stepBar" style="width:0"></div>
+        <div class="s" id="step1"><i></i>출장 정보</div>
+        <div class="s" id="step2"><i></i>현장 기록</div>
+        <div class="s" id="step3"><i></i>확인·생성</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 출장 정보 -->
+  <section class="card trip-card" aria-labelledby="tripTitle">
+    <div class="section-title-row">
+      <h2 id="tripTitle">출장 정보</h2>
+      <span class="status-chip" id="draftStatus">이 기기에 자동 저장</span>
+    </div>
+    <div class="form-grid">
+      <div class="field full">
+        <label class="lbl" for="purpose">출장 목적 <span class="required">필수</span></label>
+        <div class="input-action textarea-action">
+          <textarea id="purpose" rows="3" maxlength="300" placeholder="예: 급식실 보수 현장 확인 및 담당자 협의"></textarea>
+          <button class="assist-btn voice-btn" id="voicePurpose" type="button" aria-label="출장 목적 음성 입력">🎙️ 음성 입력</button>
+        </div>
+      </div>
+      <div class="field">
+        <label class="lbl" for="tripStart">시작 시각 <span class="required">필수</span></label>
+        <div class="input-action">
+          <input id="tripStart" type="datetime-local">
+          <button class="assist-btn compact" id="nowStart" type="button">지금</button>
+        </div>
+      </div>
+      <div class="field">
+        <label class="lbl" for="tripEnd">종료 시각 <span class="required">필수</span></label>
+        <div class="input-action">
+          <input id="tripEnd" type="datetime-local">
+          <button class="assist-btn compact" id="nowEnd" type="button">지금</button>
+        </div>
+      </div>
+      <div class="field full">
+        <label class="lbl" for="companionInput">동행자</label>
+        <div class="input-action">
+          <input id="companionInput" type="text" maxlength="30" placeholder="이름을 적고 추가해 주세요" autocomplete="off">
+          <button class="assist-btn" id="addCompanion" type="button">추가</button>
+        </div>
+        <div class="companion-list" id="companionList" aria-label="동행자 목록"></div>
+      </div>
+      <div class="field full">
+        <label class="lbl" for="counterpart">협의 상대 <span style="font-weight:400;color:var(--muted)">(선택)</span></label>
+        <input id="counterpart" type="text" maxlength="60" placeholder="예: OO초등학교장" autocomplete="off">
+      </div>
+    </div>
+    <div id="tripMsg" class="msg" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- 담기 -->
+  <section class="card capture-card" aria-labelledby="addTitle">
+    <h2 id="addTitle">사진 담기</h2>
+    <div class="tiles">
+      <button id="btnCamera" class="tile cam" type="button"><span class="e" aria-hidden="true">📷</span>사진 찍기</button>
+      <button id="btnAlbum" class="tile alb" type="button"><span class="e" aria-hidden="true">🖼️</span>앨범에서</button>
+    </div>
+    <input id="fileCamera" type="file" accept="image/*" capture="environment" class="hidden">
+    <input id="fileAlbum" type="file" accept="image/*" class="hidden">
+
+    <div id="preview" class="preview hidden">
+      <img id="previewImg" alt="고른 사진">
+      <div><div class="t" id="previewTime"></div><div class="sz" id="previewSize"></div></div>
+    </div>
+
+    <label class="lbl" for="place">📍 장소</label>
+    <div class="input-action">
+      <input id="place" type="text" placeholder="예: A중학교" autocomplete="off" maxlength="40">
+      <button class="assist-btn gps-btn" id="btnGps" type="button">현재 위치</button>
+    </div>
+    <div id="recent" class="chips" aria-label="최근 장소"></div>
+
+    <div id="gpsPanel" class="gps-panel hidden">
+      <div class="gps-icon" aria-hidden="true">⌖</div>
+      <div class="gps-copy">
+        <strong id="gpsTitle">GPS 위치 확인됨</strong>
+        <span id="gpsDetail"></span>
+        <span id="gpsPrivacy">좌표는 이 기기에만 저장돼요.</span>
+      </div>
+      <div class="gps-actions">
+        <button id="btnMap" type="button">지도 보기</button>
+        <button id="btnGpsClear" type="button">위치 지우기</button>
+      </div>
+      <div id="mapWrap" class="map-wrap hidden">
+        <iframe id="mapFrame" title="현재 위치 지도" loading="lazy" referrerpolicy="no-referrer"></iframe>
+        <p>지도 보기를 누른 경우에만 좌표가 OpenStreetMap으로 전달됩니다.</p>
+      </div>
+    </div>
+    <div id="gpsMsg" class="msg" role="status" aria-live="polite"></div>
+
+    <label class="lbl" for="memo">📝 한 줄 메모</label>
+    <div class="input-action">
+      <input id="memo" type="text" placeholder="예: 급식실 보수 현장 확인" autocomplete="off" maxlength="100">
+      <button class="assist-btn voice-btn" id="voiceMemo" type="button" aria-label="메모 음성 입력">🎙️ 말하기</button>
+    </div>
+    <div class="privacy-note">음성 파일은 저장하지 않고 인식된 글자만 입력해요.</div>
+
+    <button id="btnAdd" class="pill main" type="button" disabled>담기</button>
+    <div id="addMsg" class="msg" role="status" aria-live="polite"></div>
+  </section>
+
+  <!-- 담은 사진 -->
+  <section class="card board-card" aria-labelledby="listTitle">
+    <h2 id="listTitle">담은 사진</h2>
+    <div id="dateWarn" class="msg warn" style="margin:0 0 12px"></div>
+    <ul id="items" class="grid"></ul>
+    <div id="emptyList" class="empty"><span class="e" aria-hidden="true">🗂️</span>아직 담은 사진이 없어요.</div>
+  </section>
+
+  <!-- 결과 + 보내기 -->
+  <section id="result" class="card result hidden" aria-label="만든 복명서">
+    <div class="done-head">
+      <span class="e" aria-hidden="true">✅</span>
+      <div>
+        <div style="font-weight:800">다운로드 폴더에 저장했어요</div>
+        <div class="fname" id="resultName"></div>
+        <div class="sub" id="resultInfo"></div>
+      </div>
+    </div>
+    <button id="btnShare" class="pill main" type="button">📨 보내기(공유)</button>
+    <div id="shareMsg" class="msg" role="status" aria-live="polite"></div>
+    <div class="row2">
+      <button id="btnDownload" class="pill line" type="button">다시 다운로드</button>
+      <button id="btnReset" class="pill line" type="button">새 출장 시작</button>
+    </div>
+  </section>
+
+  <section id="guideCard" class="card hidden" aria-labelledby="guideTitle">
+    <h2 id="guideTitle">메일로 보내는 순서 <span class="tag" id="deviceTag"></span></h2>
+    <ol class="guide" id="guide"></ol>
+  </section>
+
+  <div id="buildMsg" class="msg" role="status" aria-live="polite"></div>
+  <footer>사진·입력 내용·GPS 좌표는 이 기기에 저장돼요. 지도와 음성 기능은 사용자가 직접 누를 때만 외부 기능을 사용할 수 있어요. 음성은 기기 안 인식이 안 될 때 동의한 경우에만 온라인(구글·애플 서버)으로 인식해요.</footer>
+</main>
+
+<div class="dock"><div class="in">
+  <button id="btnBuild" class="pill main" type="button" disabled>최종 확인하기</button>
+</div></div>
+
+<!-- 처음 화면 / 내 정보 고치기 -->
+<section id="onboard" class="onboard hidden" role="dialog" aria-modal="true" aria-labelledby="obTitle">
+  <div class="in">
+    <div class="art" aria-hidden="true">🧳</div>
+    <h1 id="obTitle">처음 한 번만 적어 주세요</h1>
+    <p id="obSub">복명서의 소속 · 직위 · 성명 칸에 들어가요.</p>
+    <form id="profileForm" novalidate>
+      <label class="lbl" for="pfOrg">소속</label>
+      <input id="pfOrg" type="text" maxlength="40" placeholder="예: 행정지원과" autocomplete="organization">
+      <label class="lbl" for="pfPos">직위</label>
+      <input id="pfPos" type="text" maxlength="20" placeholder="예: 주무관" autocomplete="organization-title">
+      <label class="lbl" for="pfName">이름</label>
+      <input id="pfName" type="text" maxlength="20" placeholder="예: 홍길동" autocomplete="name">
+      <label class="check-row" for="pfVoice">
+        <input id="pfVoice" type="checkbox">
+        <span>온라인 음성 인식 허용
+          <small>기기 안에서 인식이 안 될 때, 묻지 않고 말한 내용을 브라우저 회사(구글·애플) 서버로 보내 글자로 바꿔요.</small></span>
+      </label>
+      <div id="pfMsg" class="msg" role="status" aria-live="polite"></div>
+      <button class="pill main" type="submit" id="pfSave">시작하기</button>
+      <button class="pill line cancel hidden" type="button" id="pfCancel">취소</button>
+    </form>
+  </div>
+</section>
+
+<!-- 온라인 음성 인식 동의 -->
+<section id="voiceConsent" class="onboard hidden" role="dialog" aria-modal="true" aria-labelledby="vcTitle">
+  <div class="in">
+    <div class="art" aria-hidden="true">🌐</div>
+    <h1 id="vcTitle">온라인 음성 인식을 쓸까요?</h1>
+    <p>이 휴대폰은 기기 안에서 음성을 글자로 바꾸지 못해요.</p>
+    <ul class="vc-list">
+      <li>말한 내용이 <strong>브라우저 회사(구글·애플) 서버로 보내져</strong> 글자로 바뀌어요.</li>
+      <li>녹음 파일은 이 앱에 저장되지 않아요.</li>
+      <li><strong>개인정보나 민감한 내용은 말하지 마세요.</strong></li>
+    </ul>
+    <button class="pill main" type="button" id="vcOnce">이번만 허용</button>
+    <button class="pill line" type="button" id="vcAlways">항상 허용</button>
+    <button class="pill line" type="button" id="vcNo">허용 안 함</button>
+  </div>
+</section>
+
+<!-- 만들기 전 최종 확인 -->
+<section id="review" class="review hidden" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
+  <div class="review-in">
+    <div class="review-top">
+      <div>
+        <span class="review-kicker">마지막 단계</span>
+        <h1 id="reviewTitle">복명서 내용을 확인해 주세요</h1>
+      </div>
+      <button id="reviewClose" class="icon-btn" type="button" aria-label="최종 확인 닫기">✕</button>
+    </div>
+    <div id="reviewWarnings" class="review-warnings"></div>
+    <div id="reviewSummary" class="review-summary"></div>
+    <h2 class="review-subtitle">현장 사진</h2>
+    <div id="reviewPhotos" class="review-photos"></div>
+    <div class="review-actions">
+      <button id="reviewBack" class="pill line" type="button">돌아가서 수정</button>
+      <button id="reviewConfirm" class="pill main" type="button">이 내용으로 복명서 만들기</button>
+    </div>
+    <div id="reviewMsg" class="msg" role="status" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- 한글(hwpx) 서식 틀: 글자·문단·표 테두리 모양 정의 -->
+<script type="text/plain" id="tpl-header"><?xml version="1.0" encoding="UTF-8" standalone="yes" ?><hh:head xmlns:ha="http://www.hancom.co.kr/hwpml/2011/app" xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph" xmlns:hp10="http://www.hancom.co.kr/hwpml/2016/paragraph" xmlns:hs="http://www.hancom.co.kr/hwpml/2011/section" xmlns:hc="http://www.hancom.co.kr/hwpml/2011/core" xmlns:hh="http://www.hancom.co.kr/hwpml/2011/head" xmlns:hhs="http://www.hancom.co.kr/hwpml/2011/history" xmlns:hm="http://www.hancom.co.kr/hwpml/2011/master-page" xmlns:hpf="http://www.hancom.co.kr/schema/2011/hpf" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:opf="http://www.idpf.org/2007/opf/" xmlns:ooxmlchart="http://www.hancom.co.kr/hwpml/2016/ooxmlchart" xmlns:hwpunitchar="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar" xmlns:epub="http://www.idpf.org/2007/ops" xmlns:config="urn:oasis:names:tc:opendocument:xmlns:config:1.0" version="1.5" secCnt="1"><hh:beginNum page="1" footnote="1" endnote="1" pic="1" tbl="1" equation="1"/><hh:refList><hh:fontfaces itemCnt="7"><hh:fontface lang="HANGUL" fontCnt="3"><hh:font id="0" face="함초롬돋움" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font><hh:font id="1" face="함초롬바탕" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font><hh:font id="2" face="한양신명조" type="HFT" isEmbedded="0"><hh:typeInfo familyType="FCAT_MYUNGJO" weight="0" proportion="0" contrast="0" strokeVariation="0" armStyle="0" letterform="0" midline="0" xHeight="0"/></hh:font></hh:fontface><hh:fontface lang="LATIN" fontCnt="3"><hh:font id="0" face="함초롬돋움" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font><hh:font id="1" face="함초롬바탕" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font><hh:font id="2" face="한양신명조" type="HFT" isEmbedded="0"><hh:typeInfo familyType="FCAT_MYUNGJO" weight="0" proportion="0" contrast="0" strokeVariation="0" armStyle="0" letterform="0" midline="0" xHeight="0"/></hh:font></hh:fontface><hh:fontface lang="HANJA" fontCnt="3"><hh:font id="0" face="함초롬돋움" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font><hh:font id="1" face="함초롬바탕" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font><hh:font id="2" face="한양신명조" type="HFT" isEmbedded="0"><hh:typeInfo familyType="FCAT_MYUNGJO" weight="0" proportion="0" contrast="0" strokeVariation="0" armStyle="0" letterform="0" midline="0" xHeight="0"/></hh:font></hh:fontface><hh:fontface lang="JAPANESE" fontCnt="3"><hh:font id="0" face="함초롬돋움" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font><hh:font id="1" face="함초롬바탕" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font><hh:font id="2" face="한양신명조" type="HFT" isEmbedded="0"><hh:typeInfo familyType="FCAT_MYUNGJO" weight="0" proportion="0" contrast="0" strokeVariation="0" armStyle="0" letterform="0" midline="0" xHeight="0"/></hh:font></hh:fontface><hh:fontface lang="OTHER" fontCnt="3"><hh:font id="0" face="함초롬돋움" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font><hh:font id="1" face="함초롬바탕" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font><hh:font id="2" face="한양신명조" type="HFT" isEmbedded="0"><hh:typeInfo familyType="FCAT_MYUNGJO" weight="0" proportion="0" contrast="0" strokeVariation="0" armStyle="0" letterform="0" midline="0" xHeight="0"/></hh:font></hh:fontface><hh:fontface lang="SYMBOL" fontCnt="3"><hh:font id="0" face="함초롬돋움" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font><hh:font id="1" face="함초롬바탕" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font><hh:font id="2" face="한양신명조" type="HFT" isEmbedded="0"><hh:typeInfo familyType="FCAT_MYUNGJO" weight="0" proportion="0" contrast="0" strokeVariation="0" armStyle="0" letterform="0" midline="0" xHeight="0"/></hh:font></hh:fontface><hh:fontface lang="USER" fontCnt="3"><hh:font id="0" face="함초롬돋움" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font><hh:font id="1" face="함초롬바탕" type="TTF" isEmbedded="0"><hh:typeInfo familyType="FCAT_GOTHIC" weight="6" proportion="4" contrast="0" strokeVariation="1" armStyle="1" letterform="1" midline="1" xHeight="1"/></hh:font><hh:font id="2" face="명조" type="HFT" isEmbedded="0"><hh:typeInfo familyType="FCAT_MYUNGJO" weight="0" proportion="0" contrast="0" strokeVariation="0" armStyle="0" letterform="0" midline="0" xHeight="0"/></hh:font></hh:fontface></hh:fontfaces><hh:borderFills itemCnt="4"><hh:borderFill id="1" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0"><hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/><hh:leftBorder type="NONE" width="0.1 mm" color="#000000"/><hh:rightBorder type="NONE" width="0.1 mm" color="#000000"/><hh:topBorder type="NONE" width="0.1 mm" color="#000000"/><hh:bottomBorder type="NONE" width="0.1 mm" color="#000000"/><hh:diagonal type="SOLID" width="0.1 mm" color="#000000"/></hh:borderFill><hh:borderFill id="2" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0"><hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/><hh:leftBorder type="NONE" width="0.1 mm" color="#000000"/><hh:rightBorder type="NONE" width="0.1 mm" color="#000000"/><hh:topBorder type="NONE" width="0.1 mm" color="#000000"/><hh:bottomBorder type="NONE" width="0.1 mm" color="#000000"/><hh:diagonal type="SOLID" width="0.1 mm" color="#000000"/><hc:fillBrush><hc:winBrush faceColor="none" hatchColor="#999999" alpha="0"/></hc:fillBrush></hh:borderFill><hh:borderFill id="3" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0"><hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/><hh:leftBorder type="SOLID" width="0.12 mm" color="#A3ACB4"/><hh:rightBorder type="SOLID" width="0.12 mm" color="#A3ACB4"/><hh:topBorder type="SOLID" width="0.12 mm" color="#A3ACB4"/><hh:bottomBorder type="SOLID" width="0.12 mm" color="#A3ACB4"/><hh:diagonal type="SOLID" width="0.1 mm" color="#000000"/></hh:borderFill><hh:borderFill id="4" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0"><hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/><hh:leftBorder type="SOLID" width="0.12 mm" color="#A3ACB4"/><hh:rightBorder type="SOLID" width="0.12 mm" color="#A3ACB4"/><hh:topBorder type="SOLID" width="0.12 mm" color="#A3ACB4"/><hh:bottomBorder type="SOLID" width="0.12 mm" color="#A3ACB4"/><hh:diagonal type="SOLID" width="0.1 mm" color="#000000"/><hc:fillBrush><hc:winBrush faceColor="#E9EDF1" hatchColor="#E9EDF1" alpha="0"/></hc:fillBrush></hh:borderFill></hh:borderFills><hh:charProperties itemCnt="13"><hh:charPr id="0" height="1000" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2"><hh:fontRef hangul="1" latin="1" hanja="1" japanese="1" other="1" symbol="1" user="1"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr><hh:charPr id="1" height="1000" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr><hh:charPr id="2" height="900" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr><hh:charPr id="3" height="900" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2"><hh:fontRef hangul="1" latin="1" hanja="1" japanese="1" other="1" symbol="1" user="1"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr><hh:charPr id="4" height="900" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="-5" latin="-5" hanja="-5" japanese="-5" other="-5" symbol="-5" user="-5"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr><hh:charPr id="5" height="1600" textColor="#2E74B5" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr><hh:charPr id="6" height="1100" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr><hh:charPr id="7" height="1400" textColor="#000000" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="1"><hh:fontRef hangul="2" latin="2" hanja="2" japanese="2" other="2" symbol="2" user="2"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr><hh:charPr id="8" height="1050" textColor="#20252A" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr><hh:charPr id="9" height="1000" textColor="#20252A" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:bold/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr><hh:charPr id="10" height="900" textColor="#20252A" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr><hh:charPr id="11" height="2400" textColor="#20252A" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:bold/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr><hh:charPr id="12" height="1270" textColor="#20252A" shadeColor="none" useFontSpace="0" useKerning="0" symMark="NONE" borderFillIDRef="2"><hh:fontRef hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:ratio hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:spacing hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:relSz hangul="100" latin="100" hanja="100" japanese="100" other="100" symbol="100" user="100"/><hh:offset hangul="0" latin="0" hanja="0" japanese="0" other="0" symbol="0" user="0"/><hh:bold/><hh:underline type="NONE" shape="SOLID" color="#000000"/><hh:strikeout shape="NONE" color="#000000"/><hh:outline type="NONE"/><hh:shadow type="NONE" color="#C0C0C0" offsetX="10" offsetY="10"/></hh:charPr></hh:charProperties><hh:tabProperties itemCnt="3"><hh:tabPr id="0" autoTabLeft="0" autoTabRight="0"/><hh:tabPr id="1" autoTabLeft="1" autoTabRight="0"/><hh:tabPr id="2" autoTabLeft="0" autoTabRight="1"/></hh:tabProperties><hh:numberings itemCnt="1"><hh:numbering id="1" start="0"><hh:paraHead start="1" level="1" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="DIGIT" charPrIDRef="4294967295" checkable="0">^1.</hh:paraHead><hh:paraHead start="1" level="2" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="HANGUL_SYLLABLE" charPrIDRef="4294967295" checkable="0">^2.</hh:paraHead><hh:paraHead start="1" level="3" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="DIGIT" charPrIDRef="4294967295" checkable="0">^3)</hh:paraHead><hh:paraHead start="1" level="4" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="HANGUL_SYLLABLE" charPrIDRef="4294967295" checkable="0">^4)</hh:paraHead><hh:paraHead start="1" level="5" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="DIGIT" charPrIDRef="4294967295" checkable="0">(^5)</hh:paraHead><hh:paraHead start="1" level="6" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="HANGUL_SYLLABLE" charPrIDRef="4294967295" checkable="0">(^6)</hh:paraHead><hh:paraHead start="1" level="7" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="CIRCLED_DIGIT" charPrIDRef="4294967295" checkable="1">^7</hh:paraHead><hh:paraHead start="1" level="8" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="CIRCLED_HANGUL_SYLLABLE" charPrIDRef="4294967295" checkable="1">^8</hh:paraHead><hh:paraHead start="1" level="9" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="HANGUL_JAMO" charPrIDRef="4294967295" checkable="0"/><hh:paraHead start="1" level="10" align="LEFT" useInstWidth="1" autoIndent="1" widthAdjust="0" textOffsetType="PERCENT" textOffset="50" numFormat="ROMAN_SMALL" charPrIDRef="4294967295" checkable="1"/></hh:numbering></hh:numberings><hh:paraProperties itemCnt="30"><hh:paraPr id="0" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="1" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="1500" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="3000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="2" tabPrIDRef="1" condense="20" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="OUTLINE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="1000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="2000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="3" tabPrIDRef="1" condense="20" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="OUTLINE" idRef="0" level="1"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="2000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="4000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="4" tabPrIDRef="1" condense="20" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="OUTLINE" idRef="0" level="2"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="3000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="6000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="5" tabPrIDRef="1" condense="20" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="OUTLINE" idRef="0" level="3"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="4000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="8000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="6" tabPrIDRef="1" condense="20" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="OUTLINE" idRef="0" level="4"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="5000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="10000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="7" tabPrIDRef="1" condense="20" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="OUTLINE" idRef="0" level="5"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="6000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="12000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="8" tabPrIDRef="1" condense="20" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="OUTLINE" idRef="0" level="6"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="7000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="14000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="9" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="150" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="150" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="10" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="-1310" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="130" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="-2620" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="130" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="11" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="130" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="130" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="12" tabPrIDRef="1" condense="20" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="1200" unit="HWPUNIT"/><hc:next value="300" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="2400" unit="HWPUNIT"/><hc:next value="600" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="13" tabPrIDRef="2" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="700" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="1400" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="14" tabPrIDRef="2" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="1100" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="700" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="2200" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="1400" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="15" tabPrIDRef="2" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="BREAK_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="2200" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="700" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="4400" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="1400" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="16" tabPrIDRef="1" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/paragraph"><hh:heading type="OUTLINE" idRef="0" level="8"/></hp:case><hp:default><hh:heading type="NONE" idRef="0" level="0"/></hp:default></hp:switch><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="9000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="18000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="17" tabPrIDRef="1" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/paragraph"><hh:heading type="OUTLINE" idRef="0" level="9"/></hp:case><hp:default><hh:heading type="NONE" idRef="0" level="0"/></hp:default></hp:switch><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="10000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="20000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="18" tabPrIDRef="1" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/paragraph"><hh:heading type="OUTLINE" idRef="0" level="7"/></hp:case><hp:default><hh:heading type="NONE" idRef="0" level="0"/></hp:default></hp:switch><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="8000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="16000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="160" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="19" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="800" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="150" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="1600" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="150" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="20" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="-1824" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="185" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="143" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="-3648" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="370" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="143" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="21" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="0" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="JUSTIFY" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="-2204" unit="HWPUNIT"/><hc:left value="3000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="284" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="170" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="-4408" unit="HWPUNIT"/><hc:left value="6000" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="568" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="170" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="1" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="22" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="185" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="143" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="370" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="143" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="23" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="1" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="490" unit="HWPUNIT"/><hc:next value="235" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="136" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="980" unit="HWPUNIT"/><hc:next value="470" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="136" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="24" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="CENTER" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="1" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="620" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="130" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="1240" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="130" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="25" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="128" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="128" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="26" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="CENTER" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="122" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="122" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="27" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="LEFT" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="136" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="0" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="136" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="28" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="CENTER" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="1" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="500" unit="HWPUNIT"/><hc:next value="180" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="136" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="1000" unit="HWPUNIT"/><hc:next value="360" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="136" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr><hh:paraPr id="29" tabPrIDRef="0" condense="0" fontLineHeight="0" snapToGrid="1" suppressLineNumbers="0" checked="0" textDir="LTR"><hh:align horizontal="CENTER" vertical="BASELINE"/><hh:heading type="NONE" idRef="0" level="0"/><hh:breakSetting breakLatinWord="KEEP_WORD" breakNonLatinWord="KEEP_WORD" widowOrphan="0" keepWithNext="0" keepLines="0" pageBreakBefore="0" lineWrap="BREAK"/><hh:autoSpacing eAsianEng="0" eAsianNum="0"/><hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="235" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="136" unit="HWPUNIT"/></hp:case><hp:default><hh:margin><hc:intent value="0" unit="HWPUNIT"/><hc:left value="0" unit="HWPUNIT"/><hc:right value="0" unit="HWPUNIT"/><hc:prev value="0" unit="HWPUNIT"/><hc:next value="470" unit="HWPUNIT"/></hh:margin><hh:lineSpacing type="PERCENT" value="136" unit="HWPUNIT"/></hp:default></hp:switch><hh:border borderFillIDRef="2" offsetLeft="0" offsetRight="0" offsetTop="0" offsetBottom="0" connect="0" ignoreMargin="0"/></hh:paraPr></hh:paraProperties><hh:styles itemCnt="24"><hh:style id="0" type="PARA" name="바탕글" engName="Normal" paraPrIDRef="0" charPrIDRef="0" nextStyleIDRef="0" langID="1042" lockForm="0"/><hh:style id="1" type="PARA" name="본문" engName="Body" paraPrIDRef="1" charPrIDRef="0" nextStyleIDRef="1" langID="1042" lockForm="0"/><hh:style id="2" type="PARA" name="개요 1" engName="Outline 1" paraPrIDRef="2" charPrIDRef="0" nextStyleIDRef="2" langID="1042" lockForm="0"/><hh:style id="3" type="PARA" name="개요 2" engName="Outline 2" paraPrIDRef="3" charPrIDRef="0" nextStyleIDRef="3" langID="1042" lockForm="0"/><hh:style id="4" type="PARA" name="개요 3" engName="Outline 3" paraPrIDRef="4" charPrIDRef="0" nextStyleIDRef="4" langID="1042" lockForm="0"/><hh:style id="5" type="PARA" name="개요 4" engName="Outline 4" paraPrIDRef="5" charPrIDRef="0" nextStyleIDRef="5" langID="1042" lockForm="0"/><hh:style id="6" type="PARA" name="개요 5" engName="Outline 5" paraPrIDRef="6" charPrIDRef="0" nextStyleIDRef="6" langID="1042" lockForm="0"/><hh:style id="7" type="PARA" name="개요 6" engName="Outline 6" paraPrIDRef="7" charPrIDRef="0" nextStyleIDRef="7" langID="1042" lockForm="0"/><hh:style id="8" type="PARA" name="개요 7" engName="Outline 7" paraPrIDRef="8" charPrIDRef="0" nextStyleIDRef="8" langID="1042" lockForm="0"/><hh:style id="9" type="PARA" name="개요 8" engName="Outline 8" paraPrIDRef="18" charPrIDRef="0" nextStyleIDRef="9" langID="1042" lockForm="0"/><hh:style id="10" type="PARA" name="개요 9" engName="Outline 9" paraPrIDRef="16" charPrIDRef="0" nextStyleIDRef="10" langID="1042" lockForm="0"/><hh:style id="11" type="PARA" name="개요 10" engName="Outline 10" paraPrIDRef="17" charPrIDRef="0" nextStyleIDRef="11" langID="1042" lockForm="0"/><hh:style id="12" type="CHAR" name="쪽 번호" engName="Page Number" paraPrIDRef="0" charPrIDRef="1" nextStyleIDRef="0" langID="1042" lockForm="0"/><hh:style id="13" type="CHAR" name="줄 번호" engName="Line Number" paraPrIDRef="0" charPrIDRef="0" nextStyleIDRef="0" langID="1042" lockForm="0"/><hh:style id="14" type="PARA" name="머리말" engName="Header" paraPrIDRef="9" charPrIDRef="2" nextStyleIDRef="14" langID="1042" lockForm="0"/><hh:style id="15" type="PARA" name="각주" engName="Footnote" paraPrIDRef="10" charPrIDRef="3" nextStyleIDRef="15" langID="1042" lockForm="0"/><hh:style id="16" type="PARA" name="미주" engName="Endnote" paraPrIDRef="10" charPrIDRef="3" nextStyleIDRef="16" langID="1042" lockForm="0"/><hh:style id="17" type="PARA" name="메모" engName="Memo" paraPrIDRef="11" charPrIDRef="4" nextStyleIDRef="17" langID="1042" lockForm="0"/><hh:style id="18" type="PARA" name="차례 제목" engName="TOC Heading" paraPrIDRef="12" charPrIDRef="5" nextStyleIDRef="18" langID="1042" lockForm="0"/><hh:style id="19" type="PARA" name="차례 1" engName="TOC 1" paraPrIDRef="13" charPrIDRef="6" nextStyleIDRef="19" langID="1042" lockForm="0"/><hh:style id="20" type="PARA" name="차례 2" engName="TOC 2" paraPrIDRef="14" charPrIDRef="6" nextStyleIDRef="20" langID="1042" lockForm="0"/><hh:style id="21" type="PARA" name="차례 3" engName="TOC 3" paraPrIDRef="15" charPrIDRef="6" nextStyleIDRef="21" langID="1042" lockForm="0"/><hh:style id="22" type="PARA" name="캡션" engName="Caption" paraPrIDRef="19" charPrIDRef="0" nextStyleIDRef="22" langID="1042" lockForm="0"/><hh:style id="23" type="PARA" name="동그라미" engName="" paraPrIDRef="21" charPrIDRef="7" nextStyleIDRef="23" langID="1042" lockForm="0"/></hh:styles></hh:refList><hh:forbiddenWordList itemCnt="4"><hh:forbiddenWord>IAA=</hh:forbiddenWord><hh:forbiddenWord>IAA=</hh:forbiddenWord><hh:forbiddenWord>IQAlACkALAAuADoAOwA+AD8AXQBeAGAAfQB+ALAAtwAZIB0gJCAlICYgMCAxIDIgMyA0IDUg
+NiA3IAMhCSEBMAIwAzAFMAkwCzANMA8wETAVMBcwGTAbMEEwQzBFMEcwSTBjMIMwhTCHMI4w
+mzCcMJ0wnjChMKMwpTCnMKkwwzDjMOUw5zDuMPUw9jD7MPww/TD+MFAxAf8F/wn/DP8O/xr/
+G/8e/x//Pf8+/0D/Xf9e/2X/</hh:forbiddenWord><hh:forbiddenWord>IAA=</hh:forbiddenWord></hh:forbiddenWordList><hh:compatibleDocument targetProgram="HWP201X"><hh:layoutCompatibility/></hh:compatibleDocument><hh:docOption><hh:linkinfo path="" pageInherit="0" footnoteInherit="0"/></hh:docOption><hh:metaTag>{"name":""}</hh:metaTag><hh:trackchageConfig flags="56"/></hh:head></script>
+
+<!-- 핵심 기능: 화면과 상관없는 계산 · 사진 정보 읽기 · hwpx 만들기 -->
+<script id="core">
+const 설정 = {
+  최대장수: 6,
+  긴변: 1280,            // 사진 긴 쪽 픽셀
+  화질단계: [0.85, 0.7, 0.55, 0.4],
+  최대용량: 10 * 1024 * 1024,   // 10MB
+  최근장소수: 5,
+  사진최대폭: 22000,     // 한글 단위: 사진 칸 안쪽 폭(약 7.8cm)
+  사진최대높이: 11000,   // 사진 칸 안 높이(약 3.9cm), 아래에 메모 한 줄
+  온라인음성기본허용: false,   // 기기 안 인식이 안 될 때, 묻지 않고 온라인 인식을 쓸지 (기본: 묻기)
+};
+
+const pad = n => String(n).padStart(2, '0');
+const 날짜 = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const 시각 = t => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+
+// ---------- 사진 속 촬영 시각(EXIF) 읽기 ----------
+function 촬영시각읽기(buf) {
+  try {
+    const v = new DataView(buf);
+    if (v.byteLength < 4 || v.getUint16(0) !== 0xFFD8) return null;   // JPG가 아님
+    let o = 2;
+    while (o + 4 <= v.byteLength) {
+      const m = v.getUint16(o);
+      if ((m & 0xFF00) !== 0xFF00) return null;
+      if (m === 0xFFDA || m === 0xFFD9) return null;
+      const len = v.getUint16(o + 2);
+      if (m === 0xFFE1 && o + 10 <= v.byteLength && v.getUint32(o + 4) === 0x45786966) {
+        return tiff읽기(v, o + 10);
+      }
+      o += 2 + len;
+    }
+  } catch { /* 깨진 정보는 무시 */ }
+  return null;
+}
+function tiff읽기(v, t) {
+  const le = v.getUint16(t) === 0x4949;
+  const u16 = p => v.getUint16(p, le), u32 = p => v.getUint32(p, le);
+  const ifd = (p, 찾을것) => {
+    const r = {}, n = u16(p);
+    for (let i = 0; i < n; i++) {
+      const e = p + 2 + i * 12, tag = u16(e);
+      if (찾을것.includes(tag)) r[tag] = { count: u32(e + 4), at: e + 8 };
+    }
+    return r;
+  };
+  const 글자 = ent => {
+    if (!ent) return null;
+    const off = ent.count > 4 ? t + u32(ent.at) : ent.at;
+    let s = '';
+    for (let i = 0; i < ent.count - 1; i++) s += String.fromCharCode(v.getUint8(off + i));
+    return s;
+  };
+  const i0 = ifd(t + u32(t + 4), [0x0132, 0x8769]);
+  let s = null;
+  if (i0[0x8769]) {
+    const ex = ifd(t + u32(i0[0x8769].at), [0x9003, 0x9004]);
+    s = 글자(ex[0x9003]) || 글자(ex[0x9004]);
+  }
+  s = s || 글자(i0[0x0132]);
+  const m = s && s.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
+  if (!m) return null;
+  const d = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+  return isNaN(d) || +m[1] < 1990 ? null : d.getTime();
+}
+
+// ---------- 압축 파일(zip) 만들기: 압축 없이 묶기만 ----------
+const CRC표 = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t;
+})();
+function crc32(u8) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < u8.length; i++) c = CRC표[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function zip묶기(files, when = new Date()) {
+  const enc = new TextEncoder();
+  const time = (when.getHours() << 11) | (when.getMinutes() << 5) | (when.getSeconds() >> 1);
+  const date = ((when.getFullYear() - 1980) << 9) | ((when.getMonth() + 1) << 5) | when.getDate();
+  const parts = [], central = [];
+  let off = 0;
+  for (const f of files) {
+    const data = typeof f.data === 'string' ? enc.encode(f.data) : f.data;
+    const nm = enc.encode(f.name);
+    const flag = /[^\x00-\x7f]/.test(f.name) ? 0x0800 : 0;
+    const crc = crc32(data);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, flag, true);
+    lh.setUint16(8, 0, true); lh.setUint16(10, time, true); lh.setUint16(12, date, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, data.length, true); lh.setUint32(22, data.length, true);
+    lh.setUint16(26, nm.length, true); lh.setUint16(28, 0, true);
+    parts.push(new Uint8Array(lh.buffer), nm, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true);
+    ch.setUint16(8, flag, true); ch.setUint16(10, 0, true); ch.setUint16(12, time, true); ch.setUint16(14, date, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, data.length, true); ch.setUint32(24, data.length, true);
+    ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+    central.push(new Uint8Array(ch.buffer), nm);
+    off += 30 + nm.length + data.length;
+  }
+  const cdSize = central.reduce((a, b) => a + b.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+  end.setUint32(12, cdSize, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/hwp+zip' });
+}
+
+// ---------- 복명서 내용 정리 ----------
+function 이름정리(s) { return String(s).replace(/[\/\\:*?"<>|\x00-\x1f]/g, '').replace(/\s+/g, ' ').trim(); }
+
+// 프로필: { 소속, 직위, 이름 }, 출장: { 목적, 시작, 종료, 동행자, gps }
+// 예전 방식처럼 이름 글자와 사진만 넘겨도 같은 결과를 만든다.
+function 복명서정보(프로필, 항목들, 출장 = {}) {
+  const p = typeof 프로필 === 'string' ? { 이름: 프로필 } : (프로필 || {});
+  const 소속 = (p.소속 || '').trim(), 직위 = (p.직위 || '').trim(), 이름 = (p.이름 || '').trim();
+  const 정렬 = [...항목들].sort((a, b) => a.time - b.time);
+  const 처음 = 정렬[0].time, 끝 = 정렬[정렬.length - 1].time;
+  const 날짜들 = [...new Set(정렬.map(x => 날짜(x.time)))];
+  const 여러날 = 날짜들.length > 1;
+  const 입력시작 = Number(출장.시작), 입력종료 = Number(출장.종료);
+  const 실제시작 = Number.isFinite(입력시작) && 입력시작 > 0 ? 입력시작 : 처음;
+  const 실제종료 = Number.isFinite(입력종료) && 입력종료 > 0 ? 입력종료 : 끝;
+  let 일시;
+  if (실제시작 === 실제종료) 일시 = `${날짜(실제시작)} ${시각(실제시작)}`;
+  else if (날짜(실제시작) === 날짜(실제종료)) 일시 = `${날짜(실제시작)} ${시각(실제시작)} ~ ${시각(실제종료)}`;
+  else 일시 = `${날짜(실제시작)} ${시각(실제시작)} ~ ${날짜(실제종료)} ${시각(실제종료)}`;
+  const 장소들 = [...new Set(정렬.map(x => x.place.trim()).filter(Boolean))];
+  const 첫장소 = 이름정리(장소들[0] || '장소') || '장소';
+  const 파일이름 = `출장복명서_${날짜(실제시작)}_${첫장소}${장소들.length > 1 ? `외${장소들.length - 1}곳` : ''}.hwpx`;
+  const 줄 = x => {
+    const t = (여러날 ? 날짜(x.time).slice(5) + ' ' : '') + 시각(x.time) + (x.est ? '(시각 추정)' : '');
+    return [t, x.place.trim(), x.memo.trim()].filter(Boolean).join(' · ');
+  };
+  const 동행자 = Array.isArray(출장.동행자) ? 출장.동행자.map(x => String(x).trim()).filter(Boolean).join(', ') : String(출장.동행자 || '').trim();
+  const 목적 = String(출장.목적 || '').trim();
+  const gps = 출장.gps && Number.isFinite(Number(출장.gps.lat)) && Number.isFinite(Number(출장.gps.lng)) ? {
+    lat: Number(출장.gps.lat), lng: Number(출장.gps.lng), accuracy: Number(출장.gps.accuracy) || 0,
+  } : null;
+  const GPS위치 = gps ? `${gps.lat.toFixed(6)}, ${gps.lng.toFixed(6)}${gps.accuracy ? ` (약 ±${Math.round(gps.accuracy)}m)` : ''}` : '';
+  const 협의상대 = String(출장.협의상대 || '').trim();
+  const 동행목록 = 동행자 ? 동행자.split(', ') : [];
+
+  // 양식(공문) 표기: 2026. 12. 2.(수) 13:00~17:00
+  const 요일 = t => '일월화수목금토'[new Date(t).getDay()];
+  const 공문날짜 = t => { const d = new Date(t); return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`; };
+  const 공문짧은날짜 = t => { const d = new Date(t); return `${d.getMonth() + 1}. ${d.getDate()}.`; };
+  let 양식일시;
+  if (실제시작 === 실제종료) 양식일시 = `${공문날짜(실제시작)}(${요일(실제시작)}) ${시각(실제시작)}`;
+  else if (날짜(실제시작) === 날짜(실제종료)) 양식일시 = `${공문날짜(실제시작)}(${요일(실제시작)}) ${시각(실제시작)}~${시각(실제종료)}`;
+  else 양식일시 = `${공문날짜(실제시작)}(${요일(실제시작)}) ${시각(실제시작)} ~ ${공문짧은날짜(실제종료)}(${요일(실제종료)}) ${시각(실제종료)}`;
+  const 출장자글 = [소속, 직위, 이름].filter(Boolean).join(' ')
+    + (동행목록.length ? ` 외 ${동행목록.length}명(${동행목록.join(', ')})` : '');
+  const 장소글 = 장소들.join(', ') + (gps ? ` (GPS ${gps.lat.toFixed(6)}, ${gps.lng.toFixed(6)})` : '');
+  const 작성일 = Number(출장.작성일) > 0 ? Number(출장.작성일) : Date.now();
+  const 가나다 = '가나다라마바사아자차카타파하';
+  const 확인사항들 = 정렬.map((x, i) => {
+    const t = (여러날 ? 공문짧은날짜(x.time) + ' ' : '') + 시각(x.time) + (x.est ? '(시각 추정)' : '');
+    return `${가나다[i] || i + 1}. ${t} ${x.place.trim()}${x.memo.trim() ? ` – ${x.memo.trim()}` : ''}`;
+  });
+  const 사진제목들 = 정렬.map((x, i) => {
+    const t = (여러날 ? 공문짧은날짜(x.time) + ' ' : '') + 시각(x.time);
+    return [`사진 ${i + 1}`, t, x.place.trim()].filter(Boolean).join(' · ');
+  });
+  return {
+    이름, 소속, 직위, 동행자, 목적, gps, GPS위치, 정렬, 일시,
+    실제시작, 실제종료, 출장지: 장소들.join(', '), 파일이름, 날짜들, 여러날, 줄들: 정렬.map(줄),
+    협의상대, 양식일시, 출장자글, 장소글, 작성일글: 공문날짜(작성일), 확인사항들, 사진제목들,
+    서두: 목적 ? `${목적} 출장 결과를 다음과 같이 보고합니다.` : '출장 결과를 다음과 같이 보고합니다.',
+  };
+}
+
+// ---------- hwpx 본문(XML) 만들기 ----------
+const XML이스케이프 = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const NS = 'xmlns:ha="http://www.hancom.co.kr/hwpml/2011/app" xmlns:hp="http://www.hancom.co.kr/hwpml/2011/paragraph" xmlns:hp10="http://www.hancom.co.kr/hwpml/2016/paragraph" xmlns:hs="http://www.hancom.co.kr/hwpml/2011/section" xmlns:hc="http://www.hancom.co.kr/hwpml/2011/core" xmlns:hh="http://www.hancom.co.kr/hwpml/2011/head" xmlns:hhs="http://www.hancom.co.kr/hwpml/2011/history" xmlns:hm="http://www.hancom.co.kr/hwpml/2011/master-page" xmlns:hpf="http://www.hancom.co.kr/schema/2011/hpf" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:opf="http://www.idpf.org/2007/opf/" xmlns:ooxmlchart="http://www.hancom.co.kr/hwpml/2016/ooxmlchart" xmlns:hwpunitchar="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar" xmlns:epub="http://www.idpf.org/2007/ops" xmlns:config="urn:oasis:names:tc:opendocument:xmlns:config:1.0"';
+
+// 서식 번호: '출장복명서_사진란_양식.hwpx'의 header.xml 기준
+const 글자 = { 보통: 8, 제목: 11, 소제목: 12, 굵게: 9, 작게: 10 };
+const 문단 = { 제목: 24, 서두: 22, 소제목: 23, 항목: 20, 표감쌈: 27, 칸왼쪽: 25, 칸가운데: 26, 날짜: 28, 복명자: 29 };
+const 테두리 = { 칸: 3, 칸색: 4 };
+const 양식표 = { 폭: 47500, 칸여백: '<hp:cellMargin left="545" right="545" top="180" bottom="180"/>' };
+
+const 쪽설정 = `<hp:secPr id="" textDirection="HORIZONTAL" spaceColumns="1134" tabStop="8000" tabStopVal="4000" tabStopUnit="HWPUNIT" outlineShapeIDRef="1" memoShapeIDRef="0" textVerticalWidthHead="0" masterPageCnt="0"><hp:grid lineGrid="0" charGrid="0" wonggojiFormat="0"/><hp:startNum pageStartsOn="BOTH" page="0" pic="0" tbl="0" equation="0"/><hp:visibility hideFirstHeader="0" hideFirstFooter="0" hideFirstMasterPage="0" border="SHOW_ALL" fill="SHOW_ALL" hideFirstPageNum="0" hideFirstEmptyLine="0" showLineNumber="0"/><hp:lineNumberShape restartType="0" countBy="0" distance="0" startNumber="0"/><hp:pagePr landscape="WIDELY" width="59528" height="84186" gutterType="LEFT_ONLY"><hp:margin header="4252" footer="4252" gutter="0" left="6000" right="6028" top="5668" bottom="4252"/></hp:pagePr><hp:footNotePr><hp:autoNumFormat type="DIGIT" userChar="" prefixChar="" suffixChar=")" supscript="0"/><hp:noteLine length="-1" type="SOLID" width="0.12 mm" color="#000000"/><hp:noteSpacing betweenNotes="283" belowLine="567" aboveLine="850"/><hp:numbering type="CONTINUOUS" newNum="1"/><hp:placement place="EACH_COLUMN" beneathText="0"/></hp:footNotePr><hp:endNotePr><hp:autoNumFormat type="DIGIT" userChar="" prefixChar="" suffixChar=")" supscript="0"/><hp:noteLine length="14692344" type="SOLID" width="0.12 mm" color="#000000"/><hp:noteSpacing betweenNotes="0" belowLine="567" aboveLine="850"/><hp:numbering type="CONTINUOUS" newNum="1"/><hp:placement place="END_OF_DOCUMENT" beneathText="0"/></hp:endNotePr><hp:pageBorderFill type="BOTH" borderFillIDRef="1" textBorder="PAPER" headerInside="0" footerInside="0" fillArea="PAPER"><hp:offset left="1417" right="1417" top="1417" bottom="1417"/></hp:pageBorderFill><hp:pageBorderFill type="EVEN" borderFillIDRef="1" textBorder="PAPER" headerInside="0" footerInside="0" fillArea="PAPER"><hp:offset left="1417" right="1417" top="1417" bottom="1417"/></hp:pageBorderFill><hp:pageBorderFill type="ODD" borderFillIDRef="1" textBorder="PAPER" headerInside="0" footerInside="0" fillArea="PAPER"><hp:offset left="1417" right="1417" top="1417" bottom="1417"/></hp:pageBorderFill></hp:secPr><hp:ctrl><hp:colPr id="" type="NEWSPAPER" layout="LEFT" colCount="1" sameSz="1" sameGap="0"/></hp:ctrl>`;
+
+function 본문만들기(정보, 사진크기들) {
+  let id = 1000;
+  const P = (안, para = 문단.칸왼쪽) => `<hp:p id="${++id}" paraPrIDRef="${para}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">${안}</hp:p>`;
+  const R = (글, ch = 글자.보통) => 글 ? `<hp:run charPrIDRef="${ch}"><hp:t>${XML이스케이프(글)}</hp:t></hp:run>` : `<hp:run charPrIDRef="${ch}"/>`;
+
+  // 표 칸 하나. 안: 칸 안에 들어갈 문단들(XML)
+  const 칸 = (c, r, w, h, 안, 머리) => `<hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="${머리 ? 테두리.칸색 : 테두리.칸}"><hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="CENTER" linkListIDRef="0" linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">${안}</hp:subList><hp:cellAddr colAddr="${c}" rowAddr="${r}"/><hp:cellSpan colSpan="1" rowSpan="1"/><hp:cellSz width="${w}" height="${h}"/>${양식표.칸여백}</hp:tc>`;
+  const 머리칸 = (c, r, w, h, 글) => 칸(c, r, w, h, P(R(글, 글자.굵게), 문단.칸가운데), true);
+  const 글칸 = (c, r, w, h, 글, 가운데 = false) => 칸(c, r, w, h, P(R(글, 글자.보통), 가운데 ? 문단.칸가운데 : 문단.칸왼쪽), false);
+  // 행들: [[칸XML, ...], ...], 높이들: 행마다 높이
+  const 표 = (행들, 열수, 높이들) => `<hp:p id="${++id}" paraPrIDRef="${문단.표감쌈}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="${글자.보통}"><hp:tbl id="${++id}" zOrder="${id}" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="0" rowCnt="${행들.length}" colCnt="${열수}" cellSpacing="0" borderFillIDRef="${테두리.칸}" noAdjust="0"><hp:sz width="${양식표.폭}" widthRelTo="ABSOLUTE" height="${높이들.reduce((a, b) => a + b, 0)}" heightRelTo="ABSOLUTE" protect="0"/><hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/><hp:outMargin left="0" right="0" top="0" bottom="100"/><hp:inMargin left="0" right="0" top="0" bottom="0"/>${행들.map(r => `<hp:tr>${r.join('')}</hp:tr>`).join('')}</hp:tbl><hp:t/></hp:run></hp:p>`;
+
+  const 그림 = (번호, px, py) => {
+    const 배율 = Math.min(설정.사진최대폭 / px, 설정.사진최대높이 / py);
+    const w = Math.round(px * 배율), h = Math.round(py * 배율);
+    return `<hp:pic id="${++id}" zOrder="${번호}" numberingType="PICTURE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" href="" groupLevel="0" instid="${id + 500000}" reverse="0"><hp:offset x="0" y="0"/><hp:orgSz width="${w}" height="${h}"/><hp:curSz width="${w}" height="${h}"/><hp:flip horizontal="0" vertical="0"/><hp:rotationInfo angle="0" centerX="${Math.round(w / 2)}" centerY="${Math.round(h / 2)}" rotateimage="1"/><hp:renderingInfo><hc:transMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/><hc:scaMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/><hc:rotMatrix e1="1" e2="0" e3="0" e4="0" e5="1" e6="0"/></hp:renderingInfo><hc:img binaryItemIDRef="image${번호}" bright="0" contrast="0" effect="REAL_PIC" alpha="0"/><hp:imgRect><hc:pt0 x="0" y="0"/><hc:pt1 x="${w}" y="0"/><hc:pt2 x="${w}" y="${h}"/><hc:pt3 x="0" y="${h}"/></hp:imgRect><hp:imgClip left="0" right="0" top="0" bottom="0"/><hp:inMargin left="0" right="0" top="0" bottom="0"/><hp:imgDim dimwidth="0" dimheight="0"/><hp:effects/><hp:sz width="${w}" widthRelTo="ABSOLUTE" height="${h}" heightRelTo="ABSOLUTE" protect="0"/><hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="COLUMN" vertAlign="TOP" horzAlign="CENTER" vertOffset="0" horzOffset="0"/><hp:outMargin left="0" right="0" top="0" bottom="0"/><hp:shapeComment>현장 사진 ${번호}</hp:shapeComment></hp:pic>`;
+  };
+
+  const 문단들 = [];
+  // 제목 (첫 문단에 쪽 설정)
+  문단들.push(P(`<hp:run charPrIDRef="${글자.보통}">${쪽설정}</hp:run>${R('출장복명서', 글자.제목)}`, 문단.제목));
+  문단들.push(P(R(정보.서두), 문단.서두));
+
+  // 1. 출장 개요
+  문단들.push(P(R('1. 출장 개요', 글자.소제목), 문단.소제목));
+  const 개요 = [
+    ['출장 일시', 정보.양식일시],
+    ['출장 장소', 정보.장소글],
+    ['출장자', 정보.출장자글],
+    ['협의 상대', 정보.협의상대],
+    ['출장 목적', 정보.목적],
+  ];
+  문단들.push(표(개요.map(([k, v], r) => [머리칸(0, r, 9300, 2180, k), 글칸(1, r, 38200, 2180, v)]), 2, 개요.map(() => 2180)));
+
+  // 2. 주요 확인 사항 및 협의 결과
+  문단들.push(P(R('2. 주요 확인 사항 및 협의 결과', 글자.소제목), 문단.소제목));
+  for (const 줄 of 정보.확인사항들) 문단들.push(P(R(줄), 문단.항목));
+
+  // 3. 후속 조치 계획 (머리줄 + 빈 줄 2개)
+  문단들.push(P(R('3. 후속 조치 계획', 글자.소제목), 문단.소제목));
+  const W3 = [26500, 10000, 11000];
+  const 후속 = [['조치 사항', '담당', '완료 기한'].map((k, c) => 머리칸(c, 0, W3[c], 2200, k))];
+  for (let r = 1; r <= 2; r++) 후속.push(W3.map((w, c) => 글칸(c, r, w, 2210, '', c > 0)));
+  문단들.push(표(후속, 3, [2200, 2210, 2210]));
+
+  // 4. 현장 사진 (2장씩 한 줄: 머리줄 + 사진줄)
+  문단들.push(P(R('4. 현장 사진', 글자.소제목), 문단.소제목));
+  const 사진행 = [], 사진높이 = [];
+  for (let k = 0; k < 정보.정렬.length; k += 2) {
+    const r = 사진행.length;
+    const 짝 = [k, k + 1];
+    사진행.push(짝.map((i, c) => 머리칸(c, r, 23750, 2250, i < 정보.정렬.length ? 정보.사진제목들[i] : '')));
+    사진높이.push(2250);
+    사진행.push(짝.map((i, c) => {
+      if (i >= 정보.정렬.length) return 칸(c, r + 1, 23750, 13200, P(R(''), 문단.칸가운데), false);
+      const [px, py] = 사진크기들[i];
+      const x = 정보.정렬[i];
+      const 안 = P(`<hp:run charPrIDRef="${글자.보통}">${그림(i + 1, px, py)}<hp:t/></hp:run>`, 문단.칸가운데)
+        + (x.memo.trim() ? P(R(x.memo.trim(), 글자.작게), 문단.칸가운데) : '');
+      return 칸(c, r + 1, 23750, 13200, 안, false);
+    }));
+    사진높이.push(13200);
+  }
+  if (사진행.length) 문단들.push(표(사진행, 2, 사진높이));
+
+  // 날짜, 복명자
+  문단들.push(P(R(정보.작성일글), 문단.날짜));
+  문단들.push(P(R(`복명자  ${[정보.소속, 정보.직위, 정보.이름].filter(Boolean).join(' ')}`, 글자.굵게), 문단.복명자));
+
+  return `<?xml version='1.0' encoding='UTF-8'?>\n<hs:sec ${NS}>${문단들.join('')}</hs:sec>`;
+}
+
+function 목록파일만들기(사진수) {
+  const 사진항목 = Array.from({ length: 사진수 }, (_, i) =>
+    `<opf:item id="image${i + 1}" href="BinData/image${i + 1}.jpg" media-type="image/jpg" isEmbeded="1"/>`).join('');
+  return `<?xml version='1.0' encoding='UTF-8'?>\n<opf:package ${NS} version="" unique-identifier="" id=""><opf:metadata><opf:title/><opf:language>ko</opf:language><opf:meta name="creator" content="text"/><opf:meta name="subject" content="text"/><opf:meta name="description" content="text"/><opf:meta name="lastsaveby" content="text"/><opf:meta name="CreatedDate" content="text"/><opf:meta name="ModifiedDate" content="text"/><opf:meta name="date" content="text"/><opf:meta name="keyword" content="text"/></opf:metadata><opf:manifest><opf:item id="header" href="Contents/header.xml" media-type="application/xml"/>${사진항목}<opf:item id="section0" href="Contents/section0.xml" media-type="application/xml"/><opf:item id="settings" href="settings.xml" media-type="application/xml"/></opf:manifest><opf:spine><opf:itemref idref="header" linear="yes"/><opf:itemref idref="section0" linear="yes"/></opf:spine></opf:package>`;
+}
+
+// 사진들: [{bytes: Uint8Array(JPG), w, h}] — 정보.정렬과 같은 순서
+function hwpx만들기(정보, 사진들, headerXml) {
+  const 미리보기글 = [
+    '출장복명서',
+    정보.서두,
+    `출장 일시: ${정보.양식일시}`,
+    `출장 장소: ${정보.장소글}`,
+    `출장자: ${정보.출장자글}`,
+    `협의 상대: ${정보.협의상대}`,
+    `출장 목적: ${정보.목적 || ''}`,
+    ...정보.확인사항들,
+  ].join('\r\n');
+  const files = [
+    { name: 'mimetype', data: 'application/hwp+zip' },
+    { name: 'version.xml', data: `<?xml version='1.0' encoding='UTF-8'?>\n<hv:HCFVersion xmlns:hv="http://www.hancom.co.kr/hwpml/2011/version" tagetApplication="WORDPROCESSOR" major="5" minor="1" micro="1" buildNumber="0" os="1" xmlVersion="1.5" application="Hancom Office Hangul" appVersion="13, 0, 0, 1408 WIN32LEWindows_10"/>` },
+    { name: 'Contents/header.xml', data: headerXml },
+    ...사진들.map((p, i) => ({ name: `BinData/image${i + 1}.jpg`, data: p.bytes })),
+    { name: 'Contents/section0.xml', data: 본문만들기(정보, 사진들.map(p => [p.w, p.h])) },
+    { name: 'Preview/PrvText.txt', data: 미리보기글 },
+    { name: 'settings.xml', data: `<?xml version='1.0' encoding='UTF-8'?>\n<ha:HWPApplicationSetting xmlns:ha="http://www.hancom.co.kr/hwpml/2011/app" xmlns:config="urn:oasis:names:tc:opendocument:xmlns:config:1.0"><ha:CaretPosition listIDRef="0" paraIDRef="0" pos="0"/></ha:HWPApplicationSetting>` },
+    { name: 'META-INF/container.rdf', data: `<?xml version="1.0" encoding="UTF-8" standalone="yes" ?><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about=""><ns0:hasPart xmlns:ns0="http://www.hancom.co.kr/hwpml/2016/meta/pkg#" rdf:resource="Contents/header.xml"/></rdf:Description><rdf:Description rdf:about="Contents/header.xml"><rdf:type rdf:resource="http://www.hancom.co.kr/hwpml/2016/meta/pkg#HeaderFile"/></rdf:Description><rdf:Description rdf:about=""><ns0:hasPart xmlns:ns0="http://www.hancom.co.kr/hwpml/2016/meta/pkg#" rdf:resource="Contents/section0.xml"/></rdf:Description><rdf:Description rdf:about="Contents/section0.xml"><rdf:type rdf:resource="http://www.hancom.co.kr/hwpml/2016/meta/pkg#SectionFile"/></rdf:Description><rdf:Description rdf:about=""><rdf:type rdf:resource="http://www.hancom.co.kr/hwpml/2016/meta/pkg#Document"/></rdf:Description></rdf:RDF>` },
+    { name: 'Contents/content.hpf', data: 목록파일만들기(사진들.length) },
+    { name: 'META-INF/container.xml', data: `<?xml version='1.0' encoding='UTF-8'?>\n<ocf:container xmlns:ocf="urn:oasis:names:tc:opendocument:xmlns:container" xmlns:hpf="http://www.hancom.co.kr/schema/2011/hpf"><ocf:rootfiles><ocf:rootfile full-path="Contents/content.hpf" media-type="application/hwpml-package+xml"/><ocf:rootfile full-path="Preview/PrvText.txt" media-type="text/plain"/><ocf:rootfile full-path="META-INF/container.rdf" media-type="application/rdf+xml"/></ocf:rootfiles></ocf:container>` },
+    { name: 'META-INF/manifest.xml', data: `<?xml version='1.0' encoding='UTF-8'?>\n<odf:manifest xmlns:odf="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0"/>` },
+  ];
+  return zip묶기(files);
+}
+</script>
+
+<!-- 화면 동작 -->
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const headerXml = $('tpl-header').textContent.trim();
+
+  // ---------- 작은 저장(내 정보, 최근 장소) ----------
+  // 브라우저 저장소를 못 쓰는 환경(사생활 보호 모드 등)에서는 화면을 닫을 때까지만 기억
+  const 임시기억 = {};
+  const 작은저장 = {
+    읽기(k, 기본) {
+      try { const v = localStorage.getItem(k); if (v !== null) return JSON.parse(v); } catch { /* 저장 불가 */ }
+      return k in 임시기억 ? 임시기억[k] : 기본;
+    },
+    쓰기(k, v) {
+      임시기억[k] = v;
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 저장 불가 환경 */ }
+    },
+  };
+
+  // ---------- 큰 저장(사진): IndexedDB, 안 되면 화면 메모리 ----------
+  let 메모리 = null;
+  const dbP = new Promise(res => {
+    try {
+      const r = indexedDB.open('출장복명서', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('items', { keyPath: 'id' });
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => res(null);
+    } catch { res(null); }
+  });
+  async function 저장소(mode, 할일) {
+    const db = await dbP;
+    if (!db) { 메모리 = 메모리 || []; return 할일(null); }
+    return new Promise((res, rej) => {
+      const t = db.transaction('items', mode);
+      const r = 할일(t.objectStore('items'));
+      let out;
+      if (r) r.onsuccess = () => { out = r.result; };
+      t.oncomplete = () => res(out);
+      t.onerror = () => rej(t.error);
+    });
+  }
+  const 모두읽기 = async () => {
+    const r = await 저장소('readonly', s => s ? s.getAll() : null);
+    return (메모리 ?? r ?? []).slice().sort((a, b) => a.addedAt - b.addedAt);
+  };
+  const 넣기 = item => 저장소('readwrite', s => { if (s) return s.put(item); 메모리 = [...메모리.filter(x => x.id !== item.id), item]; });
+  const 빼기 = id => 저장소('readwrite', s => { if (s) return s.delete(id); 메모리 = 메모리.filter(x => x.id !== id); });
+  const 비우기 = () => 저장소('readwrite', s => { if (s) return s.clear(); 메모리 = []; });
+
+  // ---------- 사진 줄이기 ----------
+  async function 사진열기(blob) {
+    try { return await createImageBitmap(blob, { imageOrientation: 'from-image' }); } catch { /* 아래 방법으로 */ }
+    const url = URL.createObjectURL(blob);
+    try { const img = new Image(); img.src = url; await img.decode(); return img; }
+    finally { URL.revokeObjectURL(url); }
+  }
+  async function 줄이기(blob, 화질, 긴변 = 설정.긴변) {
+    const src = await 사진열기(blob);
+    const sw = src.width, sh = src.height;
+    const k = Math.min(1, 긴변 / Math.max(sw, sh));
+    const w = Math.max(1, Math.round(sw * k)), h = Math.max(1, Math.round(sh * k));
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+    g.drawImage(src, 0, 0, w, h);
+    if (src.close) src.close();
+    const out = await new Promise(r => c.toBlob(r, 'image/jpeg', 화질));
+    if (!out) throw new Error('사진을 바꾸지 못했어요');
+    return { blob: out, w, h };
+  }
+
+  // ---------- 화면 상태 ----------
+  let 고른사진 = null;
+  let 항목들 = [];
+  let 열린편집 = null;
+  let 마지막결과 = null;
+  let 보냄 = false;
+  let 썸네일주소 = [];
+  let 확인썸네일주소 = [];
+  let 동행자들 = [];
+  let 현재GPS = null;
+  let 음성인식중 = null;
+  const 메시지 = (el, 글, 종류 = 'info') => { el.textContent = 글; el.className = 글 ? `msg ${종류}` : 'msg'; };
+
+  // ---------- 휴대폰 종류 ----------
+  const ua = navigator.userAgent || '';
+  const 기기 = /Android/i.test(ua) ? '안드로이드'
+    : (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) ? '아이폰' : '기타';
+
+  // ---------- 내 정보(소속·직위·이름) ----------
+  function 프로필읽기() {
+    let p = 작은저장.읽기('프로필', null);
+    if (!p) {
+      const 예전이름 = 작은저장.읽기('출장자', '');   // 예전 버전에서 저장한 이름 옮기기
+      p = { 소속: '', 직위: '', 이름: 예전이름 || '' };
+      if (예전이름) 작은저장.쓰기('프로필', p);
+    }
+    return p;
+  }
+  function 프로필표시() {
+    const p = 프로필읽기();
+    $('avatar').textContent = p.이름 ? p.이름.slice(0, 1) : '?';
+    $('whoName').textContent = p.이름 ? `${p.이름}${p.직위 ? ' ' + p.직위 : ''}님` : '이름을 적어 주세요';
+    $('whoOrg').textContent = p.소속 || '소속을 적어 주세요';
+    return p;
+  }
+  function 정보창열기(처음) {
+    const p = 프로필읽기();
+    $('pfOrg').value = p.소속; $('pfPos').value = p.직위; $('pfName').value = p.이름;
+    $('pfVoice').checked = 작은저장.읽기('온라인음성동의', 설정.온라인음성기본허용) === true;
+    $('obTitle').textContent = 처음 ? '처음 한 번만 적어 주세요' : '내 정보 고치기';
+    $('pfSave').textContent = 처음 ? '시작하기' : '저장';
+    $('pfCancel').classList.toggle('hidden', !!처음);
+    메시지($('pfMsg'), '');
+    $('onboard').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => (p.소속 ? $('pfName') : $('pfOrg')).focus(), 50);
+  }
+  function 정보창닫기() { $('onboard').classList.add('hidden'); document.body.style.overflow = ''; }
+  $('profileForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const p = { 소속: $('pfOrg').value.trim(), 직위: $('pfPos').value.trim(), 이름: $('pfName').value.trim() };
+    if (!p.이름) { 메시지($('pfMsg'), '이름은 꼭 적어 주세요.', 'warn'); $('pfName').focus(); return; }
+    작은저장.쓰기('프로필', p);
+    작은저장.쓰기('온라인음성동의', $('pfVoice').checked);
+    프로필표시();
+    결과숨기기();
+    정보창닫기();
+  });
+  $('pfCancel').addEventListener('click', 정보창닫기);
+  $('who').addEventListener('click', () => 정보창열기(false));
+  $('editProfile').addEventListener('click', () => 정보창열기(false));
+
+  // ---------- 출장 정보(목적·시각·동행자·GPS) ----------
+  const 로컬시각값 = t => {
+    const d = new Date(t);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+  const 입력시각 = v => {
+    const t = v ? new Date(v).getTime() : NaN;
+    return Number.isFinite(t) ? t : 0;
+  };
+  function 출장정보읽기() {
+    return {
+      목적: $('purpose').value.trim(),
+      시작: 입력시각($('tripStart').value),
+      종료: 입력시각($('tripEnd').value),
+      동행자: [...동행자들],
+      협의상대: $('counterpart').value.trim(),
+      gps: 현재GPS ? { ...현재GPS } : null,
+    };
+  }
+  function 출장정보저장(표시 = true) {
+    작은저장.쓰기('출장정보2', 출장정보읽기());
+    if (표시) {
+      $('draftStatus').textContent = '방금 자동 저장';
+      clearTimeout(출장정보저장.타이머);
+      출장정보저장.타이머 = setTimeout(() => { $('draftStatus').textContent = '이 기기에 자동 저장'; }, 1600);
+    }
+    단계그리기();
+  }
+  function 출장정보불러오기() {
+    const d = 작은저장.읽기('출장정보2', {}) || {};
+    $('purpose').value = d.목적 || '';
+    $('tripStart').value = d.시작 ? 로컬시각값(d.시작) : '';
+    $('tripEnd').value = d.종료 ? 로컬시각값(d.종료) : '';
+    $('counterpart').value = d.협의상대 || '';
+    동행자들 = Array.isArray(d.동행자) ? d.동행자.map(x => String(x).trim()).filter(Boolean) : [];
+    현재GPS = d.gps && Number.isFinite(Number(d.gps.lat)) && Number.isFinite(Number(d.gps.lng)) ? {
+      lat: Number(d.gps.lat), lng: Number(d.gps.lng), accuracy: Number(d.gps.accuracy) || 0, at: Number(d.gps.at) || Date.now(),
+    } : null;
+    동행자그리기();
+    GPS그리기();
+  }
+  function 출장정보검사(이동 = false) {
+    const d = 출장정보읽기();
+    let 글 = '', el = null;
+    if (!d.목적) { 글 = '출장 목적을 적어 주세요.'; el = $('purpose'); }
+    else if (!d.시작) { 글 = '출장 시작 시각을 적어 주세요.'; el = $('tripStart'); }
+    else if (!d.종료) { 글 = '출장 종료 시각을 적어 주세요.'; el = $('tripEnd'); }
+    else if (d.종료 < d.시작) { 글 = '종료 시각은 시작 시각보다 늦어야 해요.'; el = $('tripEnd'); }
+    메시지($('tripMsg'), 글, 글 ? 'warn' : '');
+    if (글 && 이동) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => el.focus(), 350); }
+    return 글 ? null : d;
+  }
+  function 동행자그리기() {
+    const box = $('companionList');
+    box.replaceChildren();
+    동행자들.forEach((이름, i) => {
+      const chip = document.createElement('span');
+      chip.className = 'companion-chip';
+      chip.append(document.createTextNode(이름));
+      const del = document.createElement('button');
+      del.type = 'button'; del.textContent = '×'; del.setAttribute('aria-label', `${이름} 동행자 삭제`);
+      del.addEventListener('click', () => { 동행자들.splice(i, 1); 동행자그리기(); 출장정보저장(); 결과숨기기(); });
+      chip.append(del); box.append(chip);
+    });
+  }
+  function 동행자추가() {
+    const input = $('companionInput');
+    const 이름 = input.value.trim();
+    if (!이름) { input.focus(); return; }
+    if (동행자들.includes(이름)) { 메시지($('tripMsg'), '이미 추가한 동행자예요.', 'warn'); input.select(); return; }
+    동행자들.push(이름); input.value = ''; 동행자그리기(); 출장정보저장(); 결과숨기기(); input.focus();
+  }
+  $('addCompanion').addEventListener('click', 동행자추가);
+  $('companionInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); 동행자추가(); } });
+  ['purpose', 'tripStart', 'tripEnd', 'counterpart'].forEach(id => {
+    $(id).addEventListener('input', () => { 출장정보저장(); 결과숨기기(); 메시지($('tripMsg'), ''); });
+  });
+  $('nowStart').addEventListener('click', () => { $('tripStart').value = 로컬시각값(Date.now()); 출장정보저장(); 결과숨기기(); });
+  $('nowEnd').addEventListener('click', () => { $('tripEnd').value = 로컬시각값(Date.now()); 출장정보저장(); 결과숨기기(); });
+
+  function GPS그리기() {
+    const 있음 = !!현재GPS;
+    $('gpsPanel').classList.toggle('hidden', !있음);
+    if (!있음) {
+      $('mapWrap').classList.add('hidden'); $('mapFrame').removeAttribute('src'); $('btnMap').textContent = '지도 보기';
+      return;
+    }
+    $('gpsTitle').textContent = 'GPS 위치 확인됨';
+    $('gpsDetail').textContent = `${현재GPS.lat.toFixed(6)}, ${현재GPS.lng.toFixed(6)} · 약 ±${Math.round(현재GPS.accuracy || 0)}m · ${시각(현재GPS.at)}`;
+  }
+  $('btnGps').addEventListener('click', () => {
+    if (!navigator.geolocation) { 메시지($('gpsMsg'), '이 브라우저는 현재 위치 확인을 지원하지 않아요.', 'warn'); return; }
+    if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+      메시지($('gpsMsg'), 'GPS는 공개된 HTTPS 페이지에서 사용할 수 있어요.', 'warn'); return;
+    }
+    $('btnGps').disabled = true; $('btnGps').textContent = '찾는 중…'; 메시지($('gpsMsg'), '위치 권한을 확인하고 있어요.');
+    navigator.geolocation.getCurrentPosition(pos => {
+      현재GPS = { lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy || 0, at: pos.timestamp || Date.now() };
+      GPS그리기(); 출장정보저장(); 결과숨기기(); 메시지($('gpsMsg'), '현재 위치를 담았어요.', 'ok');
+      $('btnGps').disabled = false; $('btnGps').textContent = '위치 갱신';
+    }, err => {
+      const 글 = err.code === 1 ? '위치 권한이 꺼져 있어요. 브라우저 설정에서 위치를 허용해 주세요.'
+        : err.code === 2 ? '현재 위치를 찾지 못했어요. 잠시 후 다시 시도해 주세요.'
+        : '위치 확인 시간이 오래 걸렸어요. 다시 시도해 주세요.';
+      메시지($('gpsMsg'), 글, 'warn'); $('btnGps').disabled = false; $('btnGps').textContent = '현재 위치';
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+  });
+  $('btnGpsClear').addEventListener('click', () => {
+    현재GPS = null; GPS그리기(); 출장정보저장(); 결과숨기기(); 메시지($('gpsMsg'), 'GPS 위치를 지웠어요.', 'ok'); $('btnGps').textContent = '현재 위치';
+  });
+  $('btnMap').addEventListener('click', () => {
+    if (!현재GPS) return;
+    const wrap = $('mapWrap'), 열기 = wrap.classList.contains('hidden');
+    if (열기) {
+      const { lat, lng } = 현재GPS, d = .0035;
+      const bbox = [lng - d, lat - d, lng + d, lat + d].join(',');
+      $('mapFrame').src = `https://www.openstreetmap.org/export/embed.html?bbox=${encodeURIComponent(bbox)}&layer=mapnik&marker=${encodeURIComponent(`${lat},${lng}`)}`;
+      wrap.classList.remove('hidden'); $('btnMap').textContent = '지도 닫기';
+    } else {
+      wrap.classList.add('hidden'); $('mapFrame').removeAttribute('src'); $('btnMap').textContent = '지도 보기';
+    }
+  });
+
+  // ---------- 음성 입력: 기기 안 인식 먼저, 안 되면 동의를 받고 온라인 인식 ----------
+  const 키보드마이크 = '휴대폰 키보드의 🎤 마이크를 이용해 주세요.';
+  const 온라인동의읽기 = () => 작은저장.읽기('온라인음성동의', 설정.온라인음성기본허용) === true;
+
+  function 음성동의묻기() {
+    return new Promise(res => {
+      const box = $('voiceConsent');
+      const 끝 = 답 => {
+        box.classList.add('hidden'); document.body.style.overflow = '';
+        ['vcOnce', 'vcAlways', 'vcNo'].forEach(id => { $(id).onclick = null; });
+        res(답);
+      };
+      $('vcOnce').onclick = () => 끝('once');
+      $('vcAlways').onclick = () => 끝('always');
+      $('vcNo').onclick = () => 끝('no');
+      box.classList.remove('hidden'); document.body.style.overflow = 'hidden';
+      setTimeout(() => $('vcOnce').focus(), 50);
+    });
+  }
+
+  // 기기 안에서 한국어 인식을 쓸 수 있으면 true
+  async function 기기안인식준비(SR, r, msgEl) {
+    if (!('processLocally' in r)) return false;
+    if (typeof SR.available !== 'function') return true;
+    try {
+      const 상태 = await SR.available({ langs: ['ko-KR'], processLocally: true });
+      if (상태 === 'available') return true;
+      if (상태 === 'downloadable' || 상태 === 'downloading') {
+        메시지(msgEl, '기기 내 한국어 음성 인식을 준비하고 있어요. 처음 한 번은 시간이 걸릴 수 있어요.');
+        return typeof SR.install === 'function' && await SR.install({ langs: ['ko-KR'], processLocally: true }) === true;
+      }
+    } catch { /* 확인 실패 → 기기 안 인식 불가로 처리 */ }
+    return false;
+  }
+
+  async function 음성입력(target, button, msgEl) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { 메시지(msgEl, `이 브라우저는 음성 입력을 지원하지 않아요. ${키보드마이크}`, 'warn'); return; }
+    if (음성인식중) { try { 음성인식중.stop(); } catch { /* 이미 멈춤 */ } return; }
+    const r = new SR();
+    let 방식 = await 기기안인식준비(SR, r, msgEl) ? '기기' : null;
+    if (!방식) {
+      if (!온라인동의읽기()) {
+        const 답 = await 음성동의묻기();
+        if (답 === 'no') { 메시지(msgEl, `온라인 인식을 쓰지 않아요. ${키보드마이크}`, 'info'); return; }
+        if (답 === 'always') 작은저장.쓰기('온라인음성동의', true);
+      }
+      방식 = '온라인';
+    }
+    if ('processLocally' in r) r.processLocally = 방식 === '기기';
+    r.lang = 'ko-KR'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 1;
+    const 원문 = target.value.trim();
+    r.onstart = () => {
+      음성인식중 = r; button.classList.add('listening');
+      button.textContent = 방식 === '기기' ? '📱 듣는 중…' : '🌐 듣는 중…';
+      메시지(msgEl, 방식 === '기기'
+        ? '말씀해 주세요. 기기 안에서 인식하고, 음성 파일은 저장하지 않아요.'
+        : '말씀해 주세요. 온라인(구글·애플 서버)으로 인식 중이에요. 음성 파일은 이 앱에 저장하지 않아요.');
+    };
+    r.onresult = e => {
+      let 글 = '';
+      for (let i = 0; i < e.results.length; i++) 글 += e.results[i][0].transcript;
+      target.value = [원문, 글.trim()].filter(Boolean).join(원문 ? ' ' : '').slice(0, target.maxLength || 1000);
+      target.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    r.onerror = e => {
+      if (e.error === 'aborted') return;
+      const 글 = e.error === 'not-allowed' || e.error === 'service-not-allowed' ? '마이크 권한이 필요해요. 브라우저 설정에서 허용해 주세요.'
+        : e.error === 'network' ? `온라인 음성 인식은 인터넷이 필요해요. ${키보드마이크}`
+        : e.error === 'language-not-supported' || e.error === 'language-unavailable' ? `이 기기에서 한국어 음성 인식을 쓸 수 없어요. ${키보드마이크}`
+        : '음성을 알아듣지 못했어요. 다시 말해 주세요.';
+      메시지(msgEl, 글, 'warn');
+    };
+    r.onend = () => { 음성인식중 = null; button.classList.remove('listening'); button.textContent = button.id === 'voicePurpose' ? '🎙️ 음성 입력' : '🎙️ 말하기'; };
+    try { r.start(); } catch { 메시지(msgEl, '음성 입력을 시작하지 못했어요.', 'warn'); }
+  }
+  $('voicePurpose').addEventListener('click', () => 음성입력($('purpose'), $('voicePurpose'), $('tripMsg')));
+  $('voiceMemo').addEventListener('click', () => 음성입력($('memo'), $('voiceMemo'), $('addMsg')));
+
+  // ---------- 단계 표시 ----------
+  function 단계그리기() {
+    const n = 항목들.length;
+    $('bigCount').textContent = n;
+    $('bigMax').textContent = `/ ${설정.최대장수}장`;
+    const d = 출장정보읽기();
+    const 정보완료 = !!(d.목적 && d.시작 && d.종료 && d.종료 >= d.시작);
+    const 단계 = 마지막결과 || 보냄 ? 3 : n > 0 ? 2 : 정보완료 ? 1 : 0;   // 끝낸 단계 수
+    ['step1', 'step2', 'step3'].forEach((id, i) => {
+      $(id).className = 's' + (i < 단계 ? ' done' : i === 단계 ? ' now' : '');
+    });
+    $('stepBar').style.width = `${[0, 33.4, 66.8, 66.8][단계]}%`;
+  }
+
+  // ---------- 최근 장소 ----------
+  function 최근장소그리기() {
+    const box = $('recent');
+    box.replaceChildren();
+    for (const p of 작은저장.읽기('최근장소', [])) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = p;
+      b.addEventListener('click', () => { $('place').value = p; 담기가능확인(); $('memo').focus(); });
+      box.append(b);
+    }
+  }
+  function 최근장소기억(p) {
+    작은저장.쓰기('최근장소', [p, ...작은저장.읽기('최근장소', []).filter(x => x !== p)].slice(0, 설정.최근장소수));
+    최근장소그리기();
+  }
+
+  // ---------- 사진 고르기 ----------
+  function 가득참() {
+    if (항목들.length >= 설정.최대장수) {
+      메시지($('addMsg'), `사진은 최대 ${설정.최대장수}장까지 담을 수 있어요. 필요 없는 사진을 지운 뒤 담아 주세요.`, 'warn');
+      return true;
+    }
+    return false;
+  }
+  $('btnCamera').addEventListener('click', () => { if (!가득참()) $('fileCamera').click(); });
+  $('btnAlbum').addEventListener('click', () => { if (!가득참()) $('fileAlbum').click(); });
+
+  async function 사진받기(e) {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file || 가득참()) return;
+    메시지($('addMsg'), '사진을 준비하는 중…');
+    try {
+      const 찍은시각 = 촬영시각읽기(await file.slice(0, 256 * 1024).arrayBuffer());
+      const r = await 줄이기(file, 설정.화질단계[0]);
+      if (고른사진) URL.revokeObjectURL(고른사진.url);
+      고른사진 = { ...r, time: 찍은시각 ?? Date.now(), est: 찍은시각 == null, url: URL.createObjectURL(r.blob) };
+      $('previewImg').src = 고른사진.url;
+      $('previewTime').replaceChildren(`${날짜(고른사진.time)} ${시각(고른사진.time)}`);
+      if (고른사진.est) { const b = document.createElement('span'); b.className = 'badge'; b.textContent = '시각 추정'; $('previewTime').append(b); }
+      $('previewSize').textContent = `${r.w}×${r.h} · ${(r.blob.size / 1024).toFixed(0)}KB`;
+      $('preview').classList.remove('hidden');
+      if (!$('place').value.trim()) $('place').value = 작은저장.읽기('직전장소', '');
+      메시지($('addMsg'), 고른사진.est ? '사진에 촬영 시각 정보가 없어서, 지금 시각으로 채웠어요.' : '', 'warn');
+      담기가능확인();
+      $('memo').focus();
+    } catch {
+      메시지($('addMsg'), '이 사진은 열 수 없어요. 다른 사진을 고르거나, 카메라 설정에서 사진 형식을 JPG(호환성 우선)로 바꿔 주세요.', 'err');
+    }
+  }
+  $('fileCamera').addEventListener('change', 사진받기);
+  $('fileAlbum').addEventListener('change', 사진받기);
+
+  function 담기가능확인() { $('btnAdd').disabled = !(고른사진 && $('place').value.trim()); }
+  $('place').addEventListener('input', 담기가능확인);
+
+  $('btnAdd').addEventListener('click', async () => {
+    if (!고른사진 || 가득참()) return;
+    const place = $('place').value.trim();
+    if (!place) { 메시지($('addMsg'), '장소를 적어 주세요.', 'warn'); return; }
+    const item = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      blob: 고른사진.blob, w: 고른사진.w, h: 고른사진.h, time: 고른사진.time, est: 고른사진.est,
+      place, memo: $('memo').value.trim(), gps: 현재GPS ? { ...현재GPS } : null, addedAt: Date.now(),
+    };
+    try { await 넣기(item); }
+    catch { 메시지($('addMsg'), '휴대폰 저장 공간이 부족해서 담지 못했어요.', 'err'); return; }
+    작은저장.쓰기('직전장소', place);
+    최근장소기억(place);
+    URL.revokeObjectURL(고른사진.url);
+    고른사진 = null;
+    $('preview').classList.add('hidden');
+    $('memo').value = '';
+    담기가능확인();
+    메시지($('addMsg'), '담았어요.', 'ok');
+    결과숨기기();
+    await 목록그리기();
+  });
+
+  // ---------- 담은 사진 ----------
+  function 날짜섞임() {
+    const 날짜들 = [...new Set(항목들.map(x => 날짜(x.time)))].sort();
+    return 날짜들.length > 1 ? 날짜들 : null;
+  }
+  function 글상자(tag, cls, 글) { const el = document.createElement(tag); if (cls) el.className = cls; if (글 != null) el.textContent = 글; return el; }
+
+  async function 목록그리기() {
+    항목들 = await 모두읽기();
+    썸네일주소.forEach(u => URL.revokeObjectURL(u));
+    썸네일주소 = [];
+    const ul = $('items');
+    ul.replaceChildren();
+    for (const x of 항목들) {
+      const li = document.createElement('li');
+      const img = document.createElement('img');
+      const u = URL.createObjectURL(x.blob); 썸네일주소.push(u);
+      img.src = u; img.alt = `${x.place} 사진`;
+      const body = 글상자('div', 'body');
+      const t = 글상자('div', 't', `${날짜(x.time).slice(5)} ${시각(x.time)}`);
+      if (x.est) t.append(글상자('span', 'badge', '시각 추정'));
+      if (x.gps) t.append(글상자('span', 'badge', 'GPS'));
+      body.append(t, 글상자('div', 'p', x.place), 글상자('div', 'm', x.memo || '(메모 없음)'));
+      li.append(img, body);
+      if (열린편집 === x.id) {
+        li.classList.add('editing');
+        li.append(편집칸(x));
+      } else {
+        const acts = 글상자('div', 'acts');
+        const ed = 글상자('button', '', '✏️ 고치기'); ed.type = 'button';
+        ed.setAttribute('aria-label', `${시각(x.time)} ${x.place} 고치기`);
+        ed.addEventListener('click', () => { 열린편집 = x.id; 목록그리기(); });
+        const del = 글상자('button', '', '🗑️ 지우기'); del.type = 'button';
+        del.setAttribute('aria-label', `${시각(x.time)} ${x.place} 사진 지우기`);
+        del.addEventListener('click', async () => {
+          if (!confirm('이 사진을 지울까요?')) return;
+          await 빼기(x.id); 결과숨기기(); 메시지($('addMsg'), ''); 목록그리기();
+        });
+        acts.append(ed, del);
+        li.append(acts);
+      }
+      ul.append(li);
+    }
+    $('emptyList').classList.toggle('hidden', 항목들.length > 0);
+    $('btnBuild').disabled = 항목들.length === 0;
+    $('btnBuild').textContent = 항목들.length ? `최종 확인하기 (사진 ${항목들.length}장)` : '최종 확인하기';
+    const 가득 = 항목들.length >= 설정.최대장수;
+    $('btnCamera').setAttribute('aria-disabled', String(가득));
+    $('btnAlbum').setAttribute('aria-disabled', String(가득));
+    $('btnCamera').disabled = 가득;
+    $('btnAlbum').disabled = 가득;
+    const 섞임 = 날짜섞임();
+    메시지($('dateWarn'), 섞임 ? `사진 날짜가 서로 달라요 (${섞임.map(d => d.slice(5)).join(', ')}). 다른 날 사진이 섞이지 않았는지 확인해 주세요.` : '', 'warn');
+    단계그리기();
+  }
+  function 편집칸(x) {
+    const box = 글상자('div', 'edit');
+    const l1 = 글상자('label', 'lbl', '📍 장소'), i1 = document.createElement('input');
+    const l2 = 글상자('label', 'lbl', '📝 한 줄 메모'), i2 = document.createElement('input');
+    i1.type = i2.type = 'text'; i1.value = x.place; i1.maxLength = 40; i2.value = x.memo; i2.maxLength = 100;
+    i1.id = `e1-${x.id}`; l1.htmlFor = i1.id; i2.id = `e2-${x.id}`; l2.htmlFor = i2.id;
+    const btns = 글상자('div', 'btns');
+    const cancel = 글상자('button', 'pill line', '취소'); cancel.type = 'button';
+    const save = 글상자('button', 'pill main', '저장'); save.type = 'button';
+    cancel.addEventListener('click', () => { 열린편집 = null; 목록그리기(); });
+    save.addEventListener('click', async () => {
+      if (!i1.value.trim()) { i1.focus(); return; }
+      await 넣기({ ...x, place: i1.value.trim(), memo: i2.value.trim() });
+      최근장소기억(i1.value.trim());
+      열린편집 = null; 결과숨기기(); 목록그리기();
+    });
+    btns.append(cancel, save);
+    box.append(l1, i1, l2, i2, btns);
+    setTimeout(() => i1.focus(), 0);
+    return box;
+  }
+
+  // ---------- 보내기 안내 (실제로 되는 정도) ----------
+  const 안내단계 = {
+    공유: [
+      ['📤', '[보내기]를 눌러요', '휴대폰 공유 창이 열려요.'],
+      ['✉️', '메일 앱을 골라요', '파일이 첨부된 새 메일이 열려요.'],
+      ['👤', '받는 사람을 적어요', '내 회사 메일을 적거나 최근 목록에서 골라요.'],
+      ['✋', '[보내기]는 직접 눌러요', '자동 전송은 휴대폰이 막아 두었어요.', true],
+    ],
+    직접첨부: [
+      ['✉️', '메일 앱에서 새 메일을 써요', '받는 사람에 내 회사 메일을 적어요.'],
+      ['📎', '첨부 → 다운로드 폴더', '방금 만든 파일 이름을 골라요.'],
+      ['✋', '[보내기]는 직접 눌러요', '자동 전송은 휴대폰이 막아 두었어요.', true],
+    ],
+  };
+  function 안내그리기(종류) {
+    const ol = $('guide');
+    ol.replaceChildren();
+    let 목록 = 안내단계[종류];
+    if (종류 === '공유' && 기기 === '안드로이드') {
+      목록 = [['📤', '먼저 [보내기]를 눌러 보세요', '안드로이드는 이 파일 종류의 공유를 막는 경우가 많아요. 안 되면 아래 순서로 보내요.'], ...안내단계.직접첨부];
+    }
+    for (const [e, tt, dd, key] of 목록) {
+      const li = document.createElement('li');
+      if (key) li.className = 'key';
+      const box = document.createElement('div');
+      box.append(글상자('div', 'tt', tt), 글상자('div', 'dd', dd));
+      li.append(글상자('span', 'e', e), box);
+      ol.append(li);
+    }
+    $('deviceTag').textContent = 기기 === '기타' ? 'PC' : 기기;
+    $('guideCard').classList.remove('hidden');
+  }
+
+  // ---------- 만들기 전 최종 확인 ----------
+  function 확인닫기() {
+    확인썸네일주소.forEach(u => URL.revokeObjectURL(u));
+    확인썸네일주소 = [];
+    $('review').classList.add('hidden');
+    메시지($('reviewMsg'), '');
+    document.body.style.overflow = '';
+  }
+  function 확인행(이름, 값, 넓게 = false) {
+    const row = document.createElement('dl');
+    row.className = 'review-row' + (넓게 ? ' wide' : '');
+    row.append(글상자('dt', '', 이름), 글상자('dd', '', 값 || '없음'));
+    return row;
+  }
+  function 최종확인열기() {
+    const 프로필 = 프로필읽기();
+    if (!프로필.이름) { 정보창열기(true); return; }
+    if (!항목들.length) return;
+    const 출장 = 출장정보검사(true);
+    if (!출장) return;
+    const 정보 = 복명서정보(프로필, 항목들, 출장);
+
+    const 경고 = $('reviewWarnings');
+    경고.replaceChildren();
+    const 경고들 = [];
+    const 섞임 = 날짜섞임();
+    if (섞임) 경고들.push(`사진 날짜가 서로 달라요 (${섞임.map(d => d.slice(5)).join(', ')}).`);
+    const 추정 = 항목들.filter(x => x.est).length;
+    if (추정) 경고들.push(`촬영 시각을 추정한 사진이 ${추정}장 있어요.`);
+    const 시간밖 = 항목들.filter(x => x.time < 출장.시작 || x.time > 출장.종료).length;
+    if (시간밖) 경고들.push(`입력한 출장 시간 밖에 촬영된 사진이 ${시간밖}장 있어요.`);
+    if (!출장.gps) 경고들.push('GPS 위치를 기록하지 않았어요. 장소 글자는 그대로 들어갑니다.');
+    경고들.forEach(글 => 경고.append(글상자('div', 'review-warning', 글)));
+
+    const summary = $('reviewSummary');
+    summary.replaceChildren(
+      확인행('출장자', [프로필.소속, 프로필.직위, 프로필.이름].filter(Boolean).join(' ')),
+      확인행('동행자', 정보.동행자 || '없음'),
+      확인행('협의 상대', 정보.협의상대 || '(비워 둠)'),
+      확인행('출장 일시', 정보.일시, true),
+      확인행('출장지', 정보.출장지, true),
+      확인행('GPS 위치', 정보.GPS위치 || '기록 없음', true),
+      확인행('출장 목적', 정보.목적, true),
+      확인행('파일 이름', 정보.파일이름, true),
+    );
+
+    확인썸네일주소.forEach(u => URL.revokeObjectURL(u));
+    확인썸네일주소 = [];
+    const photos = $('reviewPhotos');
+    photos.replaceChildren();
+    정보.정렬.forEach((x, i) => {
+      const card = 글상자('article', 'review-photo');
+      const img = document.createElement('img');
+      const url = URL.createObjectURL(x.blob); 확인썸네일주소.push(url);
+      img.src = url; img.alt = `${x.place} 사진 ${i + 1}`;
+      const copy = document.createElement('div');
+      copy.append(
+        글상자('strong', '', `${i + 1}. ${날짜(x.time).slice(5)} ${시각(x.time)} · ${x.place}`),
+        글상자('span', '', x.memo || '(메모 없음)'),
+        글상자('span', '', [x.est ? '시각 추정' : '', x.gps ? 'GPS 저장됨' : ''].filter(Boolean).join(' · ')),
+      );
+      card.append(img, copy); photos.append(card);
+    });
+    $('review').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    $('reviewClose').focus();
+  }
+  $('reviewClose').addEventListener('click', 확인닫기);
+  $('reviewBack').addEventListener('click', 확인닫기);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('review').classList.contains('hidden')) 확인닫기(); });
+
+  // ---------- 복명서 만들기 ----------
+  function 결과숨기기() {
+    마지막결과 = null; 보냄 = false;
+    $('result').classList.add('hidden'); $('guideCard').classList.add('hidden');
+    메시지($('shareMsg'), '');
+    단계그리기();
+  }
+  function 다운로드(blob, 파일이름) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 파일이름;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  }
+
+  $('btnBuild').addEventListener('click', 최종확인열기);
+
+  async function 복명서생성() {
+    const 프로필 = 프로필읽기();
+    if (!프로필.이름) { 정보창열기(true); return; }
+    if (!항목들.length) return;
+    const 출장 = 출장정보검사();
+    if (!출장) { 확인닫기(); 출장정보검사(true); return; }
+
+    $('btnBuild').disabled = true; $('reviewConfirm').disabled = true;
+    메시지($('reviewMsg'), '사진을 정리하고 복명서를 만드는 중…');
+    try {
+      const 정보 = 복명서정보(프로필, 항목들, 출장);
+      let blob = null;
+      for (let 단계 = 0; 단계 < 설정.화질단계.length; 단계++) {
+        const 사진들 = [];
+        for (const x of 정보.정렬) {
+          const b = 단계 === 0 ? { blob: x.blob, w: x.w, h: x.h } : await 줄이기(x.blob, 설정.화질단계[단계]);
+          사진들.push({ bytes: new Uint8Array(await b.blob.arrayBuffer()), w: b.w, h: b.h });
+        }
+        blob = hwpx만들기(정보, 사진들, headerXml);
+        if (blob.size <= 설정.최대용량) break;
+      }
+      if (blob.size > 설정.최대용량) { 메시지($('reviewMsg'), '사진을 줄여도 10MB를 넘어요. 사진 수를 줄여 주세요.', 'err'); return; }
+      마지막결과 = { blob, 파일이름: 정보.파일이름, 정보 };
+      보냄 = false;
+      다운로드(blob, 정보.파일이름);
+      $('resultName').textContent = 정보.파일이름;
+      $('resultInfo').textContent = `사진 ${정보.정렬.length}장 · ${(blob.size / 1024 / 1024).toFixed(2)}MB · ${정보.일시}`;
+      $('result').classList.remove('hidden');
+      안내그리기('공유');
+      메시지($('buildMsg'), '');
+      메시지($('shareMsg'), '');
+      확인닫기();
+      단계그리기();
+      $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (err) {
+      메시지($('reviewMsg'), '복명서를 만들지 못했어요. 앱을 새로 고친 뒤 다시 시도해 주세요.', 'err');
+      console.error(err);
+    } finally {
+      $('btnBuild').disabled = 항목들.length === 0;
+      $('reviewConfirm').disabled = false;
+    }
+  }
+  $('reviewConfirm').addEventListener('click', 복명서생성);
+
+  $('btnDownload').addEventListener('click', () => { if (마지막결과) 다운로드(마지막결과.blob, 마지막결과.파일이름); });
+
+  $('btnShare').addEventListener('click', async () => {
+    if (!마지막결과) return;
+    const file = new File([마지막결과.blob], 마지막결과.파일이름, { type: 'application/hwp+zip' });
+    const 못함 = () => {
+      메시지($('shareMsg'), '이 휴대폰에서는 공유 창으로 이 파일을 보낼 수 없어요. 아래 순서대로 메일에 직접 첨부해 주세요.', 'warn');
+      안내그리기('직접첨부');
+    };
+    if (!navigator.canShare || !navigator.canShare({ files: [file] })) { 못함(); return; }
+    try {
+      await navigator.share({ files: [file], title: 마지막결과.파일이름 });
+      보냄 = true; 단계그리기();
+      메시지($('shareMsg'), '공유 창으로 넘겼어요. 메일 앱에서 [보내기]를 눌렀는지 확인해 주세요.', 'ok');
+    } catch (e) {
+      if (e && e.name === 'AbortError') 메시지($('shareMsg'), '');
+      else 못함();
+    }
+  });
+
+  $('btnReset').addEventListener('click', async () => {
+    if (!confirm('담은 사진과 출장 정보를 모두 지우고 새 출장을 시작할까요?\n(내 정보와 최근 장소는 남아요)')) return;
+    await 비우기();
+    작은저장.쓰기('출장정보2', {});
+    $('purpose').value = ''; $('tripStart').value = ''; $('tripEnd').value = ''; $('companionInput').value = '';
+    동행자들 = []; 현재GPS = null; 동행자그리기(); GPS그리기(); $('draftStatus').textContent = '이 기기에 자동 저장';
+    결과숨기기();
+    메시지($('addMsg'), ''); 메시지($('buildMsg'), ''); 메시지($('tripMsg'), ''); 메시지($('gpsMsg'), '');
+    목록그리기();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // ---------- 시작 ----------
+  const 처음프로필 = 프로필표시();
+  출장정보불러오기();
+  최근장소그리기();
+  목록그리기();
+  if (!처음프로필.이름) 정보창열기(true);
+})();
+</script>
+</body>
+</html>
