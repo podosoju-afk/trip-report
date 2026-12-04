@@ -2655,8 +2655,10 @@ const 설정 = {
   화질단계: [0.85, 0.7, 0.55, 0.4],
   최대용량: 10 * 1024 * 1024,   // 10MB
   최근장소수: 5,
-  사진최대폭: 22000,     // 한글 단위: 사진 칸 안쪽 폭(약 7.8cm)
-  사진최대높이: 11000,   // 사진 칸 안 높이(약 3.9cm), 아래에 메모 한 줄
+  사진최대폭: 22600,     // 한글 단위: 사진 칸 안쪽 폭 가득(약 8cm). 가로 사진은 이 폭에 맞춤
+  사진최대높이: 22600,   // 세로 사진이 너무 길어지지 않게 높이 제한(약 8cm)
+  사진칸최소높이: 13200, // 양식의 사진 칸 높이(약 4.7cm). 사진이 더 크면 칸이 늘어남
+  메모줄높이: 1600,      // 사진 아래 메모 한 줄 자리
   온라인음성기본허용: false,   // 기기 안 인식이 안 될 때, 묻지 않고 온라인 인식을 쓸지 (기본: 묻기)
 };
 
@@ -2843,7 +2845,7 @@ function 본문만들기(정보, 사진크기들) {
   const 머리칸 = (c, r, w, h, 글) => 칸(c, r, w, h, P(R(글, 글자.굵게), 문단.칸가운데), true);
   const 글칸 = (c, r, w, h, 글, 가운데 = false) => 칸(c, r, w, h, P(R(글, 글자.보통), 가운데 ? 문단.칸가운데 : 문단.칸왼쪽), false);
   // 행들: [[칸XML, ...], ...], 높이들: 행마다 높이
-  const 표 = (행들, 열수, 높이들) => `<hp:p id="${++id}" paraPrIDRef="${문단.표감쌈}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="${글자.보통}"><hp:tbl id="${++id}" zOrder="${id}" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="0" rowCnt="${행들.length}" colCnt="${열수}" cellSpacing="0" borderFillIDRef="${테두리.칸}" noAdjust="0"><hp:sz width="${양식표.폭}" widthRelTo="ABSOLUTE" height="${높이들.reduce((a, b) => a + b, 0)}" heightRelTo="ABSOLUTE" protect="0"/><hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/><hp:outMargin left="0" right="0" top="0" bottom="100"/><hp:inMargin left="0" right="0" top="0" bottom="0"/>${행들.map(r => `<hp:tr>${r.join('')}</hp:tr>`).join('')}</hp:tbl><hp:t/></hp:run></hp:p>`;
+  const 표 = (행들, 열수, 높이들, 아래여백 = 100) => `<hp:p id="${++id}" paraPrIDRef="${문단.표감쌈}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="${글자.보통}"><hp:tbl id="${++id}" zOrder="${id}" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="0" rowCnt="${행들.length}" colCnt="${열수}" cellSpacing="0" borderFillIDRef="${테두리.칸}" noAdjust="0"><hp:sz width="${양식표.폭}" widthRelTo="ABSOLUTE" height="${높이들.reduce((a, b) => a + b, 0)}" heightRelTo="ABSOLUTE" protect="0"/><hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/><hp:outMargin left="0" right="0" top="0" bottom="${아래여백}"/><hp:inMargin left="0" right="0" top="0" bottom="0"/>${행들.map(r => `<hp:tr>${r.join('')}</hp:tr>`).join('')}</hp:tbl><hp:t/></hp:run></hp:p>`;
 
   const 그림 = (번호, px, py) => {
     const 배율 = Math.min(설정.사진최대폭 / px, 설정.사진최대높이 / py);
@@ -2878,25 +2880,29 @@ function 본문만들기(정보, 사진크기들) {
   for (let r = 1; r <= 2; r++) 후속.push(W3.map((w, c) => 글칸(c, r, w, 2210, '', c > 0)));
   문단들.push(표(후속, 3, [2200, 2210, 2210]));
 
-  // 4. 현장 사진 (2장씩 한 줄: 머리줄 + 사진줄)
+  // 4. 현장 사진: 2장씩 작은 표(머리줄 + 사진줄)로 나눠 넣는다.
+  // 한 덩어리 표는 쪽 사이에서 나뉘지 않아 통째로 다음 쪽으로 밀리기 때문.
   문단들.push(P(R('4. 현장 사진', 글자.소제목), 문단.소제목));
-  const 사진행 = [], 사진높이 = [];
   for (let k = 0; k < 정보.정렬.length; k += 2) {
-    const r = 사진행.length;
     const 짝 = [k, k + 1];
-    사진행.push(짝.map((i, c) => 머리칸(c, r, 23750, 2250, i < 정보.정렬.length ? 정보.사진제목들[i] : '')));
-    사진높이.push(2250);
-    사진행.push(짝.map((i, c) => {
-      if (i >= 정보.정렬.length) return 칸(c, r + 1, 23750, 13200, P(R(''), 문단.칸가운데), false);
+    const 머리줄 = 짝.map((i, c) => 머리칸(c, 0, 23750, 2250, i < 정보.정렬.length ? 정보.사진제목들[i] : ''));
+    // 이 줄의 높이: 두 사진 중 더 긴 사진 + 메모 한 줄 + 칸 안 여백
+    const 줄높이 = Math.max(설정.사진칸최소높이, ...짝.filter(i => i < 정보.정렬.length).map(i => {
+      const [px, py] = 사진크기들[i];
+      const h = Math.round(py * Math.min(설정.사진최대폭 / px, 설정.사진최대높이 / py));
+      return h + (정보.정렬[i].memo.trim() ? 설정.메모줄높이 : 0) + 600;
+    }));
+    const 사진줄 = 짝.map((i, c) => {
+      if (i >= 정보.정렬.length) return 칸(c, 1, 23750, 줄높이, P(R(''), 문단.칸가운데), false);
       const [px, py] = 사진크기들[i];
       const x = 정보.정렬[i];
       const 안 = P(`<hp:run charPrIDRef="${글자.보통}">${그림(i + 1, px, py)}<hp:t/></hp:run>`, 문단.칸가운데)
         + (x.memo.trim() ? P(R(x.memo.trim(), 글자.작게), 문단.칸가운데) : '');
-      return 칸(c, r + 1, 23750, 13200, 안, false);
-    }));
-    사진높이.push(13200);
+      return 칸(c, 1, 23750, 줄높이, 안, false);
+    });
+    const 마지막 = k + 2 >= 정보.정렬.length;
+    문단들.push(표([머리줄, 사진줄], 2, [2250, 줄높이], 마지막 ? 100 : 0));
   }
-  if (사진행.length) 문단들.push(표(사진행, 2, 사진높이));
 
   // 날짜, 복명자
   문단들.push(P(R(정보.작성일글), 문단.날짜));
